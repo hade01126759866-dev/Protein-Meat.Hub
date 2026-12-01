@@ -18,6 +18,7 @@
 <section id="panel" class="hidden">
 <div class="row"><h1>لوحة إدارة المنيو والأسعار</h1><button id="signOut" class="red">تسجيل خروج</button></div>
 <div class="card"><h2>الأقسام والأصناف</h2><p class="muted">تعديلاتك تُحفظ في Firestore وتظهر للعملاء. أضف الصور برابط مباشر لتجنب أي رسوم تخزين.</p><div id="items"></div><button id="add" class="ok">＋ إضافة صنف</button></div>
+<div class="card"><h2>مناطق التوصيل وأسعارها</h2><p class="muted">اكتب اسم كل منطقة وسعر التوصيل بالجنيه، والعميل يختار منطقته عند الطلب.</p><div id="zones"></div><button id="addZone" class="ok" type="button">＋ إضافة منطقة</button></div>
 <div class="card"><h2>بيانات الدفع والتوصيل</h2>
 <label>إنستا باي<input id="insta" placeholder="رقم الهاتف أو عنوان الدفع"></label>
 <label>فودافون كاش<input id="wallet" placeholder="رقم فودافون كاش"></label>
@@ -37,15 +38,17 @@ if(typeof window.firebase==="undefined"){var a=document.getElementById("signIn")
 var ADMIN="hade01126759866@gmail.com";
 var cfg={apiKey:"AIzaSyBUv23JSEJkLHlKLm5ErF354k1Q7p_gzz4",authDomain:"protein-meat-hub.firebaseapp.com",projectId:"protein-meat-hub",storageBucket:"protein-meat-hub.firebasestorage.app",messagingSenderId:"369877139192",appId:"1:369877139192:web:cdd85193586fa61184c50d",measurementId:"G-JZV372VV69"};
 if(!firebase.apps.length)firebase.initializeApp(cfg);
-var auth=firebase.auth(),db=firebase.firestore(),state={items:[],pay:{insta:"",wallet:""},fee:0};
+var auth=firebase.auth(),db=firebase.firestore(),state={items:[],pay:{insta:"",wallet:""},fee:0,deliveryZones:[]};
 var SECTIONS=[["m","اللحوم"],["l","الضاني"],["p","المصنعات"],["s","السقط"]];
 function $(id){return document.getElementById(id)}
 function say(id,msg){$(id).textContent=msg||""}
-function normalize(x){x=x||{};x.items=Array.isArray(x.items)?x.items:[];x.pay=x.pay||{insta:"",wallet:""};x.fee=Number(x.fee)||0;x.items.forEach(function(it){if(it.c==="o"||it.c==="20"||["ممبار","كوارع","طحال","فشة","كرشة بيضاء","لحمة رأس","مخ","لسان","عكاوي","لية"].indexOf(it.n)>=0)it.c="s";if(!SECTIONS.some(function(s){return s[0]===it.c}))it.c="m"});return x}
+function normalize(x){x=x||{};x.items=Array.isArray(x.items)?x.items:[];x.pay=x.pay||{insta:"",wallet:""};x.fee=Number(x.fee)||0;x.deliveryZones=Array.isArray(x.deliveryZones)?x.deliveryZones:[];x.items.forEach(function(it){if(it.c==="o"||it.c==="20"||["ممبار","كوارع","طحال","فشة","كرشة بيضاء","لحمة رأس","مخ","لسان","عكاوي","لية"].indexOf(it.n)>=0)it.c="s";if(!SECTIONS.some(function(s){return s[0]===it.c}))it.c="m"});return x}
 function esc(s){return String(s==null?"":s)}
 function fromPage(){return fetch("./index.html",{cache:"no-store"}).then(function(r){if(!r.ok)throw Error("تعذر تحميل المنيو الأولي");return r.text()}).then(function(t){var m=t.match(/<script\b[^>]*id=["']data["'][^>]*>([\s\S]*?)<\/script>/i);if(!m)throw Error("لم نعثر على بيانات المنيو");return normalize(JSON.parse(m[1]))})}
 function load(){say("status","جاري تحميل البيانات...");return db.collection("site").doc("menu").get().then(function(doc){return doc.exists?normalize(doc.data()):fromPage()}).then(function(data){state=data;fill();render();say("status","تم تحميل بيانات المنيو.")}).catch(function(e){say("status","تعذر تحميل البيانات: "+e.message)})}
-function fill(){$("insta").value=state.pay.insta||"";$("wallet").value=state.pay.wallet||"";$("fee").value=state.fee||0}
+function fill(){$("insta").value=state.pay.insta||"";$("wallet").value=state.pay.wallet||"";$("fee").value=state.fee||0;renderZones()}
+function renderZones(){var root=$("zones");root.innerHTML="";state.deliveryZones.forEach(function(z,i){var row=document.createElement("div");row.className="row";var n=document.createElement("input");n.placeholder="اسم المنطقة";n.value=z.name||"";n.oninput=function(){z.name=n.value};var p=document.createElement("input");p.type="number";p.min="0";p.placeholder="سعر التوصيل";p.value=Number(z.price)||0;p.oninput=function(){z.price=Number(p.value)||0};var d=document.createElement("button");d.type="button";d.className="red";d.textContent="حذف";d.onclick=function(){state.deliveryZones.splice(i,1);renderZones()};row.append(n,p,d);root.appendChild(row)})}
+$("addZone").onclick=function(){state.deliveryZones.push({name:"",price:0});renderZones()};
 function render(){
 var root=$("items");root.innerHTML="";
 SECTIONS.forEach(function(sec){var arr=[];state.items.forEach(function(it,i){if((it.c||"m")===sec[0])arr.push({it:it,i:i})});
@@ -64,7 +67,7 @@ photo.append(img,file,delPhoto,del);wrap.appendChild(photo);root.appendChild(wra
 })});
 }
 $("add").onclick=function(){state.items.push({n:"",p:0,c:"m",i:""});render();var a=$("items").querySelectorAll('input[aria-label="اسم الصنف"]');if(a.length)a[a.length-1].focus()};
-$("save").onclick=function(){state.pay.insta=$("insta").value.trim();state.pay.wallet=$("wallet").value.trim();state.fee=Number($("fee").value)||0;state.items=state.items.filter(function(x){return String(x.n||"").trim()});state.items.forEach(function(x){x.n=x.n.trim()});$("save").disabled=true;say("status","جاري حفظ المنيو في Firebase...");db.collection("site").doc("menu").set(Object.assign({},state,{updatedAt:firebase.firestore.FieldValue.serverTimestamp()})).then(function(){say("status","تم الحفظ بنجاح ✓ المنيو متاح للعملاء الآن.")}).catch(function(e){say("status","فشل الحفظ: "+e.message+" — تأكد من نشر قواعد Firestore.")}).finally(function(){$("save").disabled=false;render()})};
+$("save").onclick=function(){state.pay.insta=$("insta").value.trim();state.pay.wallet=$("wallet").value.trim();state.fee=Number($("fee").value)||0;state.deliveryZones=state.deliveryZones.filter(function(z){return String(z.name||"").trim()}).map(function(z){return {name:String(z.name).trim(),price:Math.max(0,Number(z.price)||0)}});state.items=state.items.filter(function(x){return String(x.n||"").trim()});state.items.forEach(function(x){x.n=x.n.trim()});$("save").disabled=true;say("status","جاري حفظ المنيو في Firebase...");db.collection("site").doc("menu").set(Object.assign({},state,{updatedAt:firebase.firestore.FieldValue.serverTimestamp()})).then(function(){say("status","تم الحفظ بنجاح ✓ المنيو متاح للعملاء الآن.")}).catch(function(e){say("status","فشل الحفظ: "+e.message+" — تأكد من نشر قواعد Firestore.")}).finally(function(){$("save").disabled=false;render()})};
 $("reload").onclick=load;
 $("signIn").onclick=function(){say("loginStatus","جاري تسجيل الدخول...");auth.signInWithEmailAndPassword($("email").value.trim(),$("password").value).then(function(cred){if(!cred.user||String(cred.user.email).toLowerCase()!==ADMIN){return auth.signOut().then(function(){throw Error("هذا الحساب غير مصرح له بالإدارة")})}$("password").value;say("loginStatus","");$("login").classList.add("hidden");$("panel").classList.remove("hidden");return load()}).catch(function(e){say("loginStatus","تعذر الدخول: "+e.message)})};
 $("resetPass").onclick=function(){var e=$("email").value.trim();if(!e){say("loginStatus","اكتب البريد الإلكتروني أولاً");return}auth.sendPasswordResetEmail(e).then(function(){say("loginStatus","تم إرسال رابط استعادة كلمة المرور إلى البريد إن كان الحساب مسجلاً.")}).catch(function(x){say("loginStatus","تعذر إرسال الرابط: "+x.message)})};
