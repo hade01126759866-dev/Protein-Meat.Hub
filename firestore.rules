@@ -4,8 +4,7 @@ service cloud.firestore {
     match /site/menu {
       allow read: if true;
       allow create, update, delete: if request.auth != null
-        && request.auth.token.email == 'hade01126759866@gmail.com'
-        && request.auth.token.email_verified == true;
+        && request.auth.token.email == 'hade01126759866@gmail.com';
     }
   }
 }
