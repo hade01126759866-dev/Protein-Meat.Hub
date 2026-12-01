@@ -38,11 +38,14 @@
 var loginForm=document.getElementById("loginForm");
 
 window.addEventListener("error",function(ev){var el=document.getElementById("loginStatus");if(el)el.textContent="تعذر تشغيل لوحة الإدارة: "+(ev.message||"خطأ JavaScript")+" — حدّث الصفحة وحاول مرة أخرى."});
-if(typeof window.firebase==="undefined"){var a=document.getElementById("signIn"),b=document.getElementById("resetPass");var msg="تعذر تحميل مكتبات Firebase. افحص اتصال الإنترنت ثم أعد فتح الصفحة.";loginForm.addEventListener("submit",function(ev){ev.preventDefault();document.getElementById("loginStatus").textContent=msg});if(b)b.onclick=function(){document.getElementById("loginStatus").textContent=msg};return;}
+function bootError(msg){var b=document.getElementById("resetPass");loginForm.addEventListener("submit",function(ev){ev.preventDefault();document.getElementById("loginStatus").textContent=msg});if(b)b.onclick=function(){document.getElementById("loginStatus").textContent=msg};document.getElementById("loginStatus").textContent=msg}
+if(!window.firebase||typeof firebase.initializeApp!=="function"||typeof firebase.auth!=="function"||typeof firebase.firestore!=="function"){bootError("تعذر تحميل إحدى مكتبات Firebase. تأكد من الإنترنت ثم أعد فتح الصفحة.");return;}
 var ADMIN="hade01126759866@gmail.com";
 var cfg={apiKey:"AIzaSyBUv23JSEJkLHlKLm5ErF354k1Q7p_gzz4",authDomain:"protein-meat-hub.firebaseapp.com",projectId:"protein-meat-hub",storageBucket:"protein-meat-hub.firebasestorage.app",messagingSenderId:"369877139192",appId:"1:369877139192:web:cdd85193586fa61184c50d",measurementId:"G-JZV372VV69"};
-if(!firebase.apps.length)firebase.initializeApp(cfg);
-var auth=firebase.auth(),db=firebase.firestore(),state={items:[],pay:{insta:"",wallet:""},fee:0,deliveryZones:[],brandName:"PROTEIN MEAT HUB",brandLogo:""};
+try{if(!firebase.apps.length)firebase.initializeApp(cfg)}catch(initError){bootError("تعذر تهيئة Firebase: "+(initError.message||"خطأ إعداد"));return}
+var auth,db;
+try{auth=firebase.auth();db=firebase.firestore()}catch(sdkError){bootError("تعذر تشغيل خدمات Firebase: "+(sdkError.message||"خطأ مكتبة"));return}
+var state={items:[],pay:{insta:"",wallet:""},fee:0,deliveryZones:[],brandName:"PROTEIN MEAT HUB",brandLogo:""};
 var SECTIONS=[["m","اللحوم"],["l","الضاني"],["p","المصنعات"],["s","السقط"]];
 function $(id){return document.getElementById(id)}
 function say(id,msg){$(id).textContent=msg||""}
