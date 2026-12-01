@@ -29,10 +29,11 @@
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-storage-compat.js"></script>
 <script>
 (function(){
 "use strict";
+window.addEventListener("error",function(ev){var el=document.getElementById("loginStatus");if(el)el.textContent="تعذر تشغيل لوحة الإدارة: "+(ev.message||"خطأ JavaScript")+" — حدّث الصفحة وحاول مرة أخرى."});
+if(typeof window.firebase==="undefined"){var a=document.getElementById("signIn"),b=document.getElementById("resetPass");var msg="ملفات Firebase لم يتم تحميلها. تأكد من الإنترنت ثم حدّث الصفحة.";if(a)a.onclick=function(){document.getElementById("loginStatus").textContent=msg};if(b)b.onclick=function(){document.getElementById("loginStatus").textContent=msg};return;}
 var ADMIN="hade01126759866@gmail.com";
 var cfg={apiKey:"AIzaSyBUv23JSEJkLHlKLm5ErF354k1Q7p_gzz4",authDomain:"protein-meat-hub.firebaseapp.com",projectId:"protein-meat-hub",storageBucket:"protein-meat-hub.firebasestorage.app",messagingSenderId:"369877139192",appId:"1:369877139192:web:cdd85193586fa61184c50d",measurementId:"G-JZV372VV69"};
 if(!firebase.apps.length)firebase.initializeApp(cfg);
