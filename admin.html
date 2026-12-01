@@ -13,7 +13,7 @@
 <form id="loginForm" novalidate>
 <input id="email" type="email" autocomplete="username" value="hade01126759866@gmail.com" placeholder="البريد الإلكتروني" required>
 <input id="password" type="password" autocomplete="current-password" placeholder="كلمة مرور Firebase" required>
-<div class="row"><button id="signIn" type="submit" class="ok">دخول</button><button id="resetPass" type="button">إرسال رابط استعادة كلمة المرور</button></div>
+<div class="row"><button id="signIn" type="button" class="ok" onclick="document.getElementById('loginForm').dispatchEvent(new Event('submit',{bubbles:true,cancelable:true}))">دخول</button><button id="resetPass" type="button">إرسال رابط استعادة كلمة المرور</button></div>
 </form>
 <p id="loginStatus" class="status"></p>
 </section>
