@@ -1,0 +1,56 @@
+name: Validate Protein Meat Hub
+on:
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Check inline JavaScript syntax
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          from html.parser import HTMLParser
+          from pathlib import Path
+          class Scripts(HTMLParser):
+              def __init__(self):
+                  super().__init__()
+                  self.items=[]
+                  self.current=None
+              def handle_starttag(self, tag, attrs):
+                  if tag.lower() == "script":
+                      attrs=dict(attrs)
+                      if "src" not in attrs and attrs.get("type","").lower() not in ("application/json","application/ld+json"):
+                          self.current=[]
+              def handle_data(self, data):
+                  if self.current is not None:
+                      self.current.append(data)
+              def handle_endtag(self, tag):
+                  if tag.lower()=="script" and self.current is not None:
+                      self.items.append("".join(self.current))
+                      self.current=None
+          for page in ("index.html","admin.html"):
+              parser=Scripts()
+              parser.feed(Path(page).read_text(encoding="utf-8"))
+              for number,script in enumerate(parser.items,1):
+                  target=Path("/tmp")/f"{page.replace('.html','')}-{number}.js"
+                  target.write_text(script,encoding="utf-8")
+                  print(f"Checking {page} inline script {number}")
+                  import subprocess
+                  subprocess.run(["node","--check",str(target)],check=True)
+          PY
+      - name: Check required security and delivery safeguards
+        run: |
+          grep -q 'email_verified == true' firestore.rules
+          grep -q 'email_verified == true' storage.rules
+          grep -q 'firebase-storage-compat.js' admin.html
+          grep -q 'اختار منطقة التوصيل لحساب الرسوم بدقة' index.html
+          grep -q 'firebase deploy --only hosting,firestore:rules,storage' .github/workflows/firebase-deploy.yml
+          echo "Required safeguards are present."

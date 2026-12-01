@@ -223,6 +223,13 @@ if(state.pay.wallet)opts.push('📱 فودافون كاش');
 opts.forEach(function(t){var c=btn('chip pk'+(form.pay===t?' on':''),t,function(){form.pay=form.pay===t?'':t;Array.prototype.forEach.call(pw.children,function(x){x.className='chip pk'+(x.textContent===form.pay?' on':'')});a.href=link()});pw.appendChild(c)});
 b.appendChild(pw);
 a.target='_blank';a.rel='noopener';a.href=link();
+a.addEventListener('click',function(ev){
+ var missing=[];
+ if(!form.name.trim())missing.push('اكتب اسمك');
+ if(!form.addr.trim())missing.push('اكتب العنوان بالتفصيل');
+ if(state.deliveryZones.length&&!form.zone)missing.push('اختار منطقة التوصيل لحساب الرسوم بدقة');
+ if(missing.length){ev.preventDefault();alert(missing.join('، '));return false}
+});
 b.appendChild(a);
 var a2=el('a','btn cpy','لو ما فتحش: افتح تطبيق واتساب مباشرة');a2.href=appUrl(link());a2.onclick=function(){a2.href=appUrl(link())};b.appendChild(a2);
 var cs=el('div','hint');cs.style.marginTop='8px';
@@ -363,9 +370,9 @@ refresh:function(){render()}
   };
   try{
     if(!firebase.apps.length)firebase.initializeApp(config);
-    firebase.firestore().collection("site").doc("menu").get().then(function(doc){
+    firebase.firestore().collection("site").doc("menu").onSnapshot(function(doc){
       if(doc.exists&&window.PMH&&doc.data().items)window.PMH.setState(doc.data());
-    }).catch(function(err){console.warn("Firebase menu read failed; using built-in menu.",err)});
+    },function(err){console.warn("Firebase menu read failed; using built-in menu.",err)});
   }catch(err){console.warn("Firebase initialization failed; using built-in menu.",err)}
 })();
 </script>
