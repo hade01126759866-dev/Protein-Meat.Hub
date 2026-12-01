@@ -1,0 +1,11 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /site/{documentId} {
+      allow read: if documentId == 'menu';
+      allow create, update, delete: if documentId == 'menu'
+        && request.auth != null
+        && request.auth.token.email == 'hade01126759866@gmail.com';
+    }
+  }
+}
