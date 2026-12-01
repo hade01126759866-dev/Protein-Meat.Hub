@@ -26,6 +26,6 @@ jobs:
       - name: Install Firebase CLI
         if: env.FIREBASE_SERVICE_ACCOUNT != ''
         run: npm install -g firebase-tools
-      - name: Deploy hosting and security rules
+      - name: Deploy Hosting and Firestore rules
         if: env.FIREBASE_SERVICE_ACCOUNT != ''
-        run: firebase deploy --only hosting,firestore:rules,storage --project protein-meat-hub --non-interactive
+        run: firebase deploy --only hosting,firestore:rules --project protein-meat-hub --non-interactive
