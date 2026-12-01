@@ -116,7 +116,7 @@ footer{background:linear-gradient(90deg,#7a0b10,var(--red),#7a0b10);text-align:c
 <script>
 (function(){
 var saved=document.getElementById('data').textContent;
-function norm(s){s.pay=s.pay||{insta:'',wallet:''};if(s.fee==null)s.fee=0;(s.items||[]).forEach(function(it){if(it.c==='o'||it.c==='20'||['ممبار','كوارع','طحال','فشة','كرشة بيضاء','لحمة رأس','مخ','لسان','عكاوي','لية'].indexOf(it.n)>=0)it.c='s'});return s}
+function norm(s){s.pay=s.pay||{insta:'',wallet:''};if(s.fee==null)s.fee=0;s.deliveryZones=Array.isArray(s.deliveryZones)?s.deliveryZones:[];(s.items||[]).forEach(function(it){if(it.c==='o'||it.c==='20'||['ممبار','كوارع','طحال','فشة','كرشة بيضاء','لحمة رأس','مخ','لسان','عكاوي','لية'].indexOf(it.n)>=0)it.c='s'});return s}
 var state=norm(JSON.parse(saved));
 var ul=document.getElementById('list'),admin=document.getElementById('admin');
 var editing=false,art=null,canEdit=false;
@@ -178,7 +178,8 @@ var r=el('div','payrow');r.appendChild(lab(d));r.appendChild(el('span','num',v))
 });
 if(editing){var fw=el('label','payrow');fw.appendChild(el('span',null,'🛵 رسوم التوصيل (ج.م)'));var fi=el('input');fi.type='number';fi.inputMode='decimal';fi.value=state.fee||'';fi.placeholder='0 = بدون رسوم';fi.oninput=function(){state.fee=Number(fi.value)||0};fw.appendChild(fi);p.appendChild(fw)}
 }
-var cart={},form={name:'',addr:'',pay:''};
+var cart={},form={name:'',addr:'',pay:'',zone:''};
+function deliveryFee(){var z=state.deliveryZones.find(function(x){return x.name===form.zone});return z?Number(z.price)||0:(state.deliveryZones.length?0:(Number(state.fee)||0))}
 function stepper(i){
 var w=el('span','qty');
 var n=el('span','qn',(cart[i]||0)+' كجم');
@@ -190,12 +191,12 @@ w.append(p,n,m);return w}
 function link(){
 var L=['طلب جديد من الموقع 🥩'];
 if(form.name)L.push('الاسم: '+form.name);
-if(form.addr)L.push('العنوان: '+form.addr);
+if(form.addr)L.push('العنوان: '+form.addr);if(form.zone)L.push('منطقة التوصيل: '+form.zone);
 if(form.pay)L.push('طريقة الدفع: '+form.pay);
 var t=0;
 Object.keys(cart).forEach(function(k){var it=state.items[k],q=cart[k];if(!it)return;t+=it.p*q;L.push('- '+it.n+' × '+q+' كجم = '+(it.p*q)+' ج.م')});
-if(state.fee)L.push('التوصيل: '+state.fee+' ج.م');
-L.push('الإجمالي التقريبي: '+(t+(state.fee||0))+' ج.م');
+if(deliveryFee())L.push('التوصيل: '+deliveryFee()+' ج.م');
+L.push('الإجمالي التقريبي: '+(t+deliveryFee())+' ج.م');
 return 'https://wa.me/201036009433?text='+encodeURIComponent(L.join('\n'))}
 function drawOrder(){
 var o=document.getElementById('order');o.innerHTML='';
@@ -205,12 +206,13 @@ if(!ks.length){o.appendChild(el('p','hint','اختار الكمية من الق�
 var b=el('div','box');b.appendChild(el('h2',null,'طلبك'));
 var t=0;
 ks.forEach(function(k){var it=state.items[k];if(!it)return;var q=cart[k];t+=it.p*q;var l=el('div','ln');l.appendChild(el('span',null,it.n+' × '+q+' كجم'));l.appendChild(el('span',null,(it.p*q)+' ج.م'));b.appendChild(l)});
-if(state.fee){var fl=el('div','ln');fl.appendChild(el('span',null,'🛵 التوصيل'));fl.appendChild(el('span',null,state.fee+' ج.م'));b.appendChild(fl)}
-var tt=el('div','tot');tt.appendChild(el('span',null,'الإجمالي التقريبي'));tt.appendChild(el('span',null,(t+(state.fee||0))+' ج.م'));b.appendChild(tt);
+var fl=el('div','ln');fl.appendChild(el('span',null,'🛵 التوصيل'));fl.appendChild(el('span',null,deliveryFee()+' ج.م'));b.appendChild(fl);
+var tt=el('div','tot');tt.appendChild(el('span',null,'الإجمالي التقريبي'));tt.appendChild(el('span',null,(t+deliveryFee())+' ج.م'));b.appendChild(tt);
 var nt=el('p','hint','السعر النهائي حسب الوزن الفعلي وقد يزيد أو ينقص قليلاً');nt.style.marginTop='6px';b.appendChild(nt);
 var a=el('a','btn wa','إرسال الطلب عبر واتساب');
 function mk(ph,key){var i=el('input');i.type='text';i.placeholder=ph;i.value=form[key];i.oninput=function(){form[key]=i.value;a.href=link()};b.appendChild(i)}
 mk('اسمك','name');mk('العنوان بالتفصيل','addr');
+if(state.deliveryZones.length){var zl=el('div','lbl','منطقة التوصيل');var zs=el('select');zs.style.cssText='width:100%;font:inherit;color:var(--ink);background:#150605;border:1px solid var(--line);border-radius:8px;padding:10px;margin-top:8px';var empty=el('option',null,'اختار منطقتك');empty.value='';zs.appendChild(empty);state.deliveryZones.forEach(function(z){var op=el('option',null,z.name+' — '+(Number(z.price)||0)+' ج.م');op.value=z.name;zs.appendChild(op)});zs.value=form.zone;zs.onchange=function(){form.zone=zs.value;drawOrder()};b.append(zl,zs);}
 b.appendChild(el('div','lbl','طريقة الدفع'));
 var pw=el('div','chips');pw.style.marginTop='8px';
 var opts=['💵 كاش','💳 فيزا'];
