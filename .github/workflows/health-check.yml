@@ -1,0 +1,47 @@
+name: Protein Meat Hub - Uptime and Admin Checks
+on:
+  schedule:
+    - cron: "*/15 * * * *"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  health-check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+      - name: Validate JavaScript syntax
+        run: |
+          node <<'NODE'
+          const fs = require('fs');
+          const vm = require('vm');
+          for (const file of ['admin.html', 'index.html', 'sw.js']) {
+            const source = fs.readFileSync(file, 'utf8');
+            const scripts = file.endsWith('.html')
+              ? [...source.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)]
+                  .filter(match => !/\bid=["']data["']/.test(match[1]))
+                  .map(match => match[2].trim()).filter(Boolean)
+              : [source];
+            for (const script of scripts) new vm.Script(script, { filename: file });
+            console.log(file + ': JavaScript syntax OK');
+          }
+          NODE
+      - name: Check live customer menu and admin page
+        shell: bash
+        run: |
+          set -euo pipefail
+          base="https://protein-meat-hub.web.app"
+          curl --fail --silent --show-error --location --retry 4 --retry-delay 3 --retry-all-errors "$base/" -o /tmp/pmh-menu.html
+          curl --fail --silent --show-error --location --retry 4 --retry-delay 3 --retry-all-errors "$base/admin.html" -o /tmp/pmh-admin.html
+          curl --fail --silent --show-error --location --retry 4 --retry-delay 3 --retry-all-errors "$base/sw.js" -o /tmp/pmh-sw.js
+          grep -q 'Protein Meat Hub' /tmp/pmh-menu.html
+          grep -q 'category-grid' /tmp/pmh-menu.html
+          grep -q 'غير متوفر' /tmp/pmh-menu.html
+          grep -q 'id="loginForm"' /tmp/pmh-admin.html
+          grep -q 'id="signIn"' /tmp/pmh-admin.html
+          grep -q 'id="resetPass"' /tmp/pmh-admin.html
+          grep -q 'الأقسام والأصناف' /tmp/pmh-admin.html
+          grep -q 'admin.html' /tmp/pmh-sw.js
+          echo "All Protein Meat Hub uptime and admin smoke checks passed."
