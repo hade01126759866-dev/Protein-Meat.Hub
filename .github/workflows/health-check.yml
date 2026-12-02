@@ -65,7 +65,7 @@ jobs:
           headers="$(curl --fail --silent --show-error --head "$base/")"
           printf '%s\n' "$headers" | grep -qi '^content-security-policy:.*frame-ancestors'
           printf '%s\n' "$headers" | grep -qi '^strict-transport-security:'
-          for path in /.git/config /.git/HEAD /.git/index /.git/logs/HEAD /.git/refs/heads/main /.env; do
+          for path in /.git/config /.git/HEAD /.git/index /.git/description /.git/logs/HEAD /.git/refs/heads/main /.env; do
             code="$(curl --silent --output /dev/null --write-out '%{http_code}' "$base$path")"
             test "$code" = "404" || { echo "Unexpected public file: $path returned $code"; exit 1; }
           done
