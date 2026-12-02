@@ -56,6 +56,7 @@ button:focus-visible,input:focus-visible,.btn:focus-visible{outline:3px solid va
 .payrow input{flex:1;font:inherit;color:var(--ink);background:#150605;border:1px solid var(--line);border-radius:8px;padding:8px 10px;min-width:0;direction:ltr}
 .grp{background:#25a244}.fb{background:#1877f2}
 .sec{font-size:20px;margin:20px 2px 8px;color:var(--gold)}
+.category-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:8px 0 18px}.category-card{min-height:118px;border:1px solid var(--line);border-radius:16px;background:linear-gradient(145deg,#3a160f,#210b08);color:var(--ink);padding:16px 10px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;font:inherit;cursor:pointer;box-shadow:0 6px 18px #0003}.category-card .cat-icon{font-size:30px}.category-card strong{font-size:18px;color:var(--gold)}.category-card small{font-size:12px;color:var(--mute)}.back-category{display:block;width:100%;margin:4px 0 12px;padding:10px 14px;border:1px solid var(--line);border-radius:10px;background:#35120d;color:var(--gold);font:inherit;font-weight:800;cursor:pointer}.unavailable{display:inline-flex;align-items:center;justify-content:center;background:#7b1820;color:#fff;border:1px solid #c33;border-radius:8px;padding:6px 10px;font-size:13px;font-weight:800;white-space:nowrap}
 #list>.sec:first-child{margin-top:4px}
 .addb{display:block;width:100%;margin:10px 0 0;font:inherit;font-weight:800;border:1px dashed var(--line);background:none;color:var(--ink);border-radius:10px;padding:12px;cursor:pointer}
 .lab{display:flex;align-items:center;gap:10px}
@@ -125,36 +126,58 @@ var logoEl=document.querySelector('.logo'),logo0=logoEl.getAttribute('src'),bran
 function applyBrand(){if(state.brandLogo)logoEl.src=state.brandLogo;else if(logo0)logoEl.src=logo0;var small=brandEl.querySelector("small");brandEl.textContent=state.brandName||"PROTEIN MEAT HUB";if(small){small.textContent="PREMIUM CUTS";brandEl.appendChild(small)}document.title=(state.brandName||"PROTEIN MEAT HUB")+" – قائمة الأسعار"}
 var SECS=[['m','🥩','اللحوم'],['l','🐑','الضاني'],['p','🍖','المصنعات'],['s','⭐','السقط']];
 function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
+var activeSection=null;
 function render(){
 applyBrand();
 ul.innerHTML='';
+if(activeSection===null){
+var nav=el('div','category-grid');
 SECS.forEach(function(s){
-var rows=[];state.items.forEach(function(x,j){if((x.c||'m')===s[0])rows.push(j)});
-if(!rows.length&&!editing)return;
-ul.appendChild(el('h2','sec',s[1]+' '+s[2]));
+var count=state.items.filter(function(x){return (x.c||'m')===s[0]}).length;
+var card=el('button','category-card');
+card.type='button';
+card.appendChild(el('span','cat-icon',s[1]));
+card.appendChild(el('strong',null,s[2]));
+card.appendChild(el('small',null,count+' صنف'));
+card.onclick=function(){activeSection=s[0];render();};
+nav.appendChild(card);
+});
+ul.appendChild(nav);
+}else{
+var selected=SECS.filter(function(s){return s[0]===activeSection})[0]||SECS[0];
+var back=el('button','back-category','← رجوع إلى الأقسام');
+back.type='button';back.onclick=function(){activeSection=null;render()};
+ul.appendChild(back);
+ul.appendChild(el('h2','sec',selected[1]+' '+selected[2]));
 var u=el('ul');
+var rows=[];
+state.items.forEach(function(it,i){if((it.c||'m')===selected[0])rows.push(i)});
 rows.forEach(function(i){
-var it=state.items[i];
-var li=el('li');
-li.appendChild(thumb(it,s));
+var it=state.items[i],li=el('li');
+li.appendChild(thumb(it,selected));
 if(editing){
-var n=el('input','in-nm');n.value=it.n;n.setAttribute('aria-label','اسم الصنف');
+var n=el('input','in-nm');n.value=it.n||'';n.setAttribute('aria-label','اسم الصنف');
 n.oninput=function(){it.n=n.value};
-var p=el('input','in-pr');p.type='number';p.inputMode='decimal';p.value=it.p;p.setAttribute('aria-label','السعر');
+var p=el('input','in-pr');p.type='number';p.inputMode='decimal';p.value=it.p||0;p.setAttribute('aria-label','السعر');
 p.oninput=function(){it.p=Number(p.value)||0};
-var d=el('button','del','✕');d.type='button';d.setAttribute('aria-label','حذف الصنف');
-d.onclick=function(){state.items.splice(i,1);render()};
+var d=el('button','del','✕');d.type='button';d.setAttribute('aria-label','حذف الصنف');d.onclick=function(){state.items.splice(i,1);render()};
 li.append(n,p,d);
 }else{
 if(it.p>=550)li.className='hl';
-li.appendChild(el('span','nm',it.n));
-if(it.p){var pr=el('span','pr',String(it.p));pr.appendChild(el('small',null,'ج.م'));li.appendChild(pr);li.appendChild(stepper(i))}else{li.appendChild(el('span','ask','اسأل عن السعر'))}
+li.appendChild(el('span','nm',it.n||''));
+if(it.available===false){
+li.appendChild(el('span','unavailable','غير متوفر'));
+}else{
+if(it.p){var pr=el('span','pr',String(it.p));pr.appendChild(el('small',null,'ج.م'));li.appendChild(pr);li.appendChild(stepper(i))}
+else{li.appendChild(el('span','ask','اسأل عن السعر'))}
+}
 }
 u.appendChild(li);
 });
+if(!rows.length)u.appendChild(el('li','ask','لا توجد أصناف في هذا القسم حالياً.'));
 ul.appendChild(u);
-if(editing)ul.appendChild(btn('addb','＋ إضافة صنف في '+s[2],function(){state.items.push({n:'',p:0,c:s[0]});render();var e=ul.querySelectorAll('.in-nm');for(var k=0;k<e.length;k++){if(!e[k].value){e[k].focus();break}}}));
-});
+if(editing)ul.appendChild(btn('addb','＋ إضافة صنف في '+selected[2],function(){state.items.push({n:'',p:0,c:selected[0],available:true});render();var e=ul.querySelectorAll('.in-nm');for(var k=0;k<e.length;k++){if(!e[k].value){e[k].focus();break}}}));
+}
 drawPay();
 drawOrder();
 drawAdmin();
@@ -196,7 +219,7 @@ if(form.name)L.push('الاسم: '+form.name);
 if(form.addr)L.push('العنوان: '+form.addr);if(form.zone)L.push('منطقة التوصيل: '+form.zone);
 if(form.pay)L.push('طريقة الدفع: '+form.pay);
 var t=0;
-Object.keys(cart).forEach(function(k){var it=state.items[k],q=cart[k];if(!it)return;t+=it.p*q;L.push('- '+it.n+' × '+q+' كجم = '+(it.p*q)+' ج.م')});
+Object.keys(cart).forEach(function(k){var it=state.items[k],q=cart[k];if(!it||it.available===false)return;t+=it.p*q;L.push('- '+it.n+' × '+q+' كجم = '+(it.p*q)+' ج.م')});
 if(deliveryFee())L.push('التوصيل: '+deliveryFee()+' ج.م');
 L.push('الإجمالي التقريبي: '+(t+deliveryFee())+' ج.م');
 return 'https://wa.me/201036009433?text='+encodeURIComponent(L.join('\n'))}
@@ -207,7 +230,7 @@ var ks=Object.keys(cart);
 if(!ks.length){o.appendChild(el('p','hint','اختار الكمية من القائمة وابعت طلبك على واتساب'));return}
 var b=el('div','box');b.appendChild(el('h2',null,'طلبك'));
 var t=0;
-ks.forEach(function(k){var it=state.items[k];if(!it)return;var q=cart[k];t+=it.p*q;var l=el('div','ln');l.appendChild(el('span',null,it.n+' × '+q+' كجم'));l.appendChild(el('span',null,(it.p*q)+' ج.م'));b.appendChild(l)});
+ks.forEach(function(k){var it=state.items[k];if(!it||it.available===false)return;var q=cart[k];t+=it.p*q;var l=el('div','ln');l.appendChild(el('span',null,it.n+' × '+q+' كجم'));l.appendChild(el('span',null,(it.p*q)+' ج.م'));b.appendChild(l)});
 var fl=el('div','ln');fl.appendChild(el('span',null,'🛵 التوصيل'));fl.appendChild(el('span',null,deliveryFee()+' ج.م'));b.appendChild(fl);
 var tt=el('div','tot');tt.appendChild(el('span',null,'الإجمالي التقريبي'));tt.appendChild(el('span',null,(t+deliveryFee())+' ج.م'));b.appendChild(tt);
 var nt=el('p','hint','السعر النهائي حسب الوزن الفعلي وقد يزيد أو ينقص قليلاً');nt.style.marginTop='6px';b.appendChild(nt);
