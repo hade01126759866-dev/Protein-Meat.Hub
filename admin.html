@@ -32,6 +32,7 @@
 </section>
 </main>
 <script src="https://www.gstatic.com/firebasejs/13.4.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/13.4.0/firebase-app-check-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/13.4.0/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore-compat.js"></script>
 <script>
@@ -47,6 +48,7 @@ if(!window.firebase||typeof firebase.initializeApp!=="function"||typeof firebase
 var ADMIN="hade01126759866@gmail.com";
 var cfg={apiKey:"AIzaSyBUv23JSEJkLHlKLm5ErF354k1Q7p_gzz4",authDomain:"protein-meat-hub.firebaseapp.com",projectId:"protein-meat-hub",storageBucket:"protein-meat-hub.firebasestorage.app",messagingSenderId:"369877139192",appId:"1:369877139192:web:cdd85193586fa61184c50d",measurementId:"G-JZV372VV69"};
 try{if(!firebase.apps.length)firebase.initializeApp(cfg)}catch(initError){bootError("تعذر تهيئة Firebase: "+(initError.message||"خطأ إعداد"));return}
+try{firebase.appCheck().activate(new firebase.appCheck.ReCaptchaEnterpriseProvider("6LcT2z0uAAAAAGc4nJsfINJxwOAXPFwsTlwQEcGC"),true)}catch(appCheckError){bootError("تعذر تهيئة حماية App Check. تأكد من الاتصال ثم أعد تحميل الصفحة.");return}
 var auth,db;
 try{auth=firebase.auth();db=firebase.firestore()}catch(sdkError){bootError("تعذر تشغيل خدمات Firebase: "+(sdkError.message||"خطأ مكتبة"));return}
 var state={items:[],pay:{insta:"",wallet:"",owner:"محمد ا ا ا ا"},fee:0,deliveryZones:[],brandName:"PROTEIN MEAT HUB",brandLogo:""};
