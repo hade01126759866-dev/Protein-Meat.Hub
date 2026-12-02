@@ -57,7 +57,8 @@ jobs:
           grep -q 'firebase-app-check-compat.js' /tmp/pmh-admin.html
           grep -q 'ReCaptchaEnterpriseProvider' /tmp/pmh-menu.html
           grep -q 'ReCaptchaEnterpriseProvider' /tmp/pmh-admin.html
-          grep -q '.limit(50)' /tmp/pmh-menu.html
+          grep -q '.limit(30).get()' /tmp/pmh-menu.html
+          ! grep -q 'collection("ratings").orderBy("createdAt","desc").limit(30).onSnapshot' /tmp/pmh-menu.html
           grep -q 'emailVerified' /tmp/pmh-admin.html
           ! grep -q 'value="hade01126759866@gmail.com"' /tmp/pmh-admin.html
           ! grep -q 'الحساب غير موجود في Firebase Authentication' /tmp/pmh-admin.html
