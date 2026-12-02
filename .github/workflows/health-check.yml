@@ -1,7 +1,5 @@
 name: Protein Meat Hub - Uptime and Admin Checks
 on:
-  push:
-    branches: [main]
   schedule:
     - cron: "*/15 * * * *"
   workflow_dispatch:
