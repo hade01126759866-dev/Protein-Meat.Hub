@@ -56,7 +56,7 @@ button:focus-visible,input:focus-visible,.btn:focus-visible{outline:3px solid va
 .payrow input{flex:1;font:inherit;color:var(--ink);background:#150605;border:1px solid var(--line);border-radius:8px;padding:8px 10px;min-width:0;direction:ltr}
 .grp{background:#25a244}.fb{background:#1877f2}
 .sec{font-size:20px;margin:20px 2px 8px;color:var(--gold)}
-.category-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:8px 0 18px}.category-card{min-height:118px;border:1px solid var(--line);border-radius:16px;background:linear-gradient(145deg,#3a160f,#210b08);color:var(--ink);padding:16px 10px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;font:inherit;cursor:pointer;box-shadow:0 6px 18px #0003}.category-card .cat-icon{font-size:30px}.category-card strong{font-size:18px;color:var(--gold)}.category-card small{font-size:12px;color:var(--mute)}.back-category{display:block;width:100%;margin:4px 0 12px;padding:10px 14px;border:1px solid var(--line);border-radius:10px;background:#35120d;color:var(--gold);font:inherit;font-weight:800;cursor:pointer}.unavailable{display:inline-flex;align-items:center;justify-content:center;background:#7b1820;color:#fff;border:1px solid #c33;border-radius:8px;padding:6px 10px;font-size:13px;font-weight:800;white-space:nowrap}
+.category-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:8px 0 18px}@media(min-width:560px){.category-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}.category-card{min-height:118px;border:1px solid var(--line);border-radius:16px;background:linear-gradient(145deg,#3a160f,#210b08);color:var(--ink);padding:16px 10px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;font:inherit;cursor:pointer;box-shadow:0 6px 18px #0003}.category-card .cat-icon{font-size:30px}.category-card strong{font-size:18px;color:var(--gold)}.category-card small{font-size:12px;color:var(--mute)}.back-category{display:block;width:100%;margin:4px 0 12px;padding:10px 14px;border:1px solid var(--line);border-radius:10px;background:#35120d;color:var(--gold);font:inherit;font-weight:800;cursor:pointer}.unavailable{display:inline-flex;align-items:center;justify-content:center;background:#7b1820;color:#fff;border:1px solid #c33;border-radius:8px;padding:6px 10px;font-size:13px;font-weight:800;white-space:nowrap}
 #list>.sec:first-child{margin-top:4px}
 .addb{display:block;width:100%;margin:10px 0 0;font:inherit;font-weight:800;border:1px dashed var(--line);background:none;color:var(--ink);border-radius:10px;padding:12px;cursor:pointer}
 .lab{display:flex;align-items:center;gap:10px}
@@ -226,8 +226,8 @@ return 'https://wa.me/201036009433?text='+encodeURIComponent(L.join('\n'))}
 function drawOrder(){
 var o=document.getElementById('order');o.innerHTML='';
 if(editing)return;
-var ks=Object.keys(cart);
-if(!ks.length){o.appendChild(el('p','hint','اختار الكمية من القائمة وابعت طلبك على واتساب'));return}
+var ks=Object.keys(cart).filter(function(k){var it=state.items[Number(k)];return !!it&&it.available!==false&&Number(cart[k])>0});
+if(!ks.length){cart={};o.appendChild(el('p','hint','اختار صنفاً متاحاً والكمية المطلوبة ثم ابعت طلبك على واتساب'));return}
 var b=el('div','box');b.appendChild(el('h2',null,'طلبك'));
 var t=0;
 ks.forEach(function(k){var it=state.items[k];if(!it||it.available===false)return;var q=cart[k];t+=it.p*q;var l=el('div','ln');l.appendChild(el('span',null,it.n+' × '+q+' كجم'));l.appendChild(el('span',null,(it.p*q)+' ج.م'));b.appendChild(l)});
@@ -363,7 +363,7 @@ if(h.indexOf('https://wa.me/')===0||h.indexOf('https://chat.whatsapp.com/')===0)
 render();
 window.PMH={
 getState:function(){return JSON.parse(JSON.stringify(state))},
-setState:function(next){state=norm(next||{});render()},
+setState:function(next){state=norm(next||{});Object.keys(cart).forEach(function(k){var it=state.items[Number(k)];if(!it||it.available===false||!(Number(cart[k])>0))delete cart[k]});render()},
 refresh:function(){render()}
 };
 })();
