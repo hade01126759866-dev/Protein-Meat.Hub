@@ -117,7 +117,7 @@ footer{background:linear-gradient(90deg,#7a0b10,var(--red),#7a0b10);text-align:c
 <script>
 (function(){
 var saved=document.getElementById('data').textContent;
-function norm(s){s.pay=s.pay||{insta:'',wallet:''};if(s.fee==null)s.fee=0;s.deliveryZones=Array.isArray(s.deliveryZones)?s.deliveryZones:[];s.brandName=String(s.brandName||"PROTEIN MEAT HUB");s.brandLogo=String(s.brandLogo||"");(s.items||[]).forEach(function(it){if(it.c==='o'||it.c==='20'||['ممبار','كوارع','طحال','فشة','كرشة بيضاء','لحمة رأس','مخ','لسان','عكاوي','لية'].indexOf(it.n)>=0)it.c='s'});return s}
+function norm(s){s.pay=s.pay||{insta:'',wallet:''};s.pay.owner=String(s.pay.owner||'محمد ا ا ا ا');if(s.fee==null)s.fee=0;s.deliveryZones=Array.isArray(s.deliveryZones)?s.deliveryZones:[];s.brandName=String(s.brandName||"PROTEIN MEAT HUB");s.brandLogo=String(s.brandLogo||"");(s.items||[]).forEach(function(it){if(it.c==='o'||it.c==='20'||['ممبار','كوارع','طحال','فشة','كرشة بيضاء','لحمة رأس','مخ','لسان','عكاوي','لية'].indexOf(it.n)>=0)it.c='s'});return s}
 var state=norm(JSON.parse(saved));
 var ul=document.getElementById('list'),admin=document.getElementById('admin');
 var editing=false,art=null,canEdit=false;
@@ -198,7 +198,7 @@ var i=el('input');i.type='text';i.value=v;i.placeholder='اكتب الرقم أ�
 i.oninput=function(){state.pay[d[0]]=i.value};
 w.appendChild(i);p.appendChild(w);
 }else if(v){
-var r=el('div','payrow');r.appendChild(lab(d));r.appendChild(el('span','num',v));p.appendChild(r);
+var r=el('div','payrow');r.appendChild(lab(d));r.appendChild(el('span','num',v));r.appendChild(el('small','pay-owner','اسم صاحب الحساب: '+(state.pay.owner||'محمد ا ا ا ا')));p.appendChild(r);
 }
 });
 if(editing){var fw=el('label','payrow');fw.appendChild(el('span',null,'🛵 رسوم التوصيل (ج.م)'));var fi=el('input');fi.type='number';fi.inputMode='decimal';fi.value=state.fee||'';fi.placeholder='0 = بدون رسوم';fi.oninput=function(){state.fee=Number(fi.value)||0};fw.appendChild(fi);p.appendChild(fw)}
