@@ -50,6 +50,11 @@ jobs:
           grep -q 'admin.html' /tmp/pmh-sw.js
           grep -q 'firebasejs/13.4.0/' /tmp/pmh-menu.html
           grep -q 'firebasejs/13.4.0/' /tmp/pmh-admin.html
+          grep -q 'firebase-app-check-compat.js' /tmp/pmh-menu.html
+          grep -q 'firebase-app-check-compat.js' /tmp/pmh-admin.html
+          grep -q 'ReCaptchaEnterpriseProvider' /tmp/pmh-menu.html
+          grep -q 'ReCaptchaEnterpriseProvider' /tmp/pmh-admin.html
+          grep -q '.limit(50)' /tmp/pmh-menu.html
           grep -q 'emailVerified' /tmp/pmh-admin.html
           headers="$(curl --fail --silent --show-error --head "$base/")"
           printf '%s\n' "$headers" | grep -qi '^content-security-policy:.*frame-ancestors'
