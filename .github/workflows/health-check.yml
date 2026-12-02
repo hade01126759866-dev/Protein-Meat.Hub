@@ -59,6 +59,8 @@ jobs:
           grep -q 'ReCaptchaEnterpriseProvider' /tmp/pmh-admin.html
           grep -q '.limit(50)' /tmp/pmh-menu.html
           grep -q 'emailVerified' /tmp/pmh-admin.html
+          ! grep -q 'value="hade01126759866@gmail.com"' /tmp/pmh-admin.html
+          ! grep -q 'الحساب غير موجود في Firebase Authentication' /tmp/pmh-admin.html
           headers="$(curl --fail --silent --show-error --head "$base/")"
           printf '%s\n' "$headers" | grep -qi '^content-security-policy:.*frame-ancestors'
           printf '%s\n' "$headers" | grep -qi '^strict-transport-security:'
