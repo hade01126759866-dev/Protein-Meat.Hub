@@ -3,10 +3,15 @@ on:
   schedule:
     - cron: "*/15 * * * *"
   workflow_dispatch:
+  workflow_run:
+    workflows: ["Deploy Protein Meat Hub to Firebase"]
+    types: [completed]
+    branches: [main]
 permissions:
   contents: read
 jobs:
   health-check:
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
