@@ -48,4 +48,14 @@ jobs:
           grep -q 'id="resetPass"' /tmp/pmh-admin.html
           grep -q 'الأقسام والأصناف' /tmp/pmh-admin.html
           grep -q 'admin.html' /tmp/pmh-sw.js
-          echo "All Protein Meat Hub uptime and admin smoke checks passed."
+          grep -q 'firebasejs/13.4.0/' /tmp/pmh-menu.html
+          grep -q 'firebasejs/13.4.0/' /tmp/pmh-admin.html
+          grep -q 'emailVerified' /tmp/pmh-admin.html
+          headers="$(curl --fail --silent --show-error --head "$base/")"
+          printf '%s\n' "$headers" | grep -qi '^content-security-policy:.*frame-ancestors'
+          printf '%s\n' "$headers" | grep -qi '^strict-transport-security:'
+          for path in /.git/config /.git/HEAD /.git/index /.git/logs/HEAD /.git/refs/heads/main /.env; do
+            code="$(curl --silent --output /dev/null --write-out '%{http_code}' "$base$path")"
+            test "$code" = "404" || { echo "Unexpected public file: $path returned $code"; exit 1; }
+          done
+          echo "All Protein Meat Hub uptime, admin, SDK, headers, and Git-metadata security checks passed."
