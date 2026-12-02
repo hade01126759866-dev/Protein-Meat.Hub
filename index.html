@@ -402,6 +402,7 @@ refresh:function(){render()}
 
 
 <script src="https://www.gstatic.com/firebasejs/13.4.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/13.4.0/firebase-app-check-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore-compat.js"></script>
 <script>
 (function(){
@@ -416,7 +417,9 @@ refresh:function(){render()}
   };
   try{
     if(!firebase.apps.length)firebase.initializeApp(config);
-    firebase.firestore().collection("site").doc("menu").get().then(function(doc){
+    var appCheckReady=false;
+    try{firebase.appCheck().activate(new firebase.appCheck.ReCaptchaEnterpriseProvider("6LcT2z0uAAAAAGc4nJsfINJxwOAXPFwsTlwQEcGC"),true);appCheckReady=true;}catch(appCheckError){console.warn("App Check initialization failed; using the built-in menu without a Firebase read.",appCheckError)}
+    if(appCheckReady)firebase.firestore().collection("site").doc("menu").get().then(function(doc){
       if(doc.exists&&window.PMH&&doc.data().items)window.PMH.setState(doc.data());
     }).catch(function(err){console.warn("Firebase menu read failed; using built-in menu.",err)});
   }catch(err){console.warn("Firebase initialization failed; using built-in menu.",err)}
