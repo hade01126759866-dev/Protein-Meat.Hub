@@ -1,4 +1,4 @@
-const CACHE='pmh-shell-v3';
+const CACHE='pmh-shell-v4';
 const ROOT=new URL('./',self.registration.scope).href;
 self.addEventListener('install',event=>{
   self.skipWaiting();
