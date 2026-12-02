@@ -203,13 +203,13 @@ var r=el('div','payrow');r.appendChild(lab(d));r.appendChild(el('span','num',v))
 });
 if(editing){var fw=el('label','payrow');fw.appendChild(el('span',null,'🛵 رسوم التوصيل (ج.م)'));var fi=el('input');fi.type='number';fi.inputMode='decimal';fi.value=state.fee||'';fi.placeholder='0 = بدون رسوم';fi.oninput=function(){state.fee=Number(fi.value)||0};fw.appendChild(fi);p.appendChild(fw)}
 }
-var cart={},form={name:'',addr:'',pay:'',zone:''};
+var cart={},plates={},form={name:'',addr:'',pay:'',zone:''};
 function deliveryFee(){var z=state.deliveryZones.find(function(x){return x.name===form.zone});return z?Number(z.price)||0:(state.deliveryZones.length?0:(Number(state.fee)||0))}
 function stepper(i){
 var w=el('span','qty');
 var n=el('span','qn',(cart[i]||0)+' كجم');
 if(cart[i])w.className='qty on';
-function upd(d){var q=Math.max(0,(cart[i]||0)+d);if(q)cart[i]=q;else delete cart[i];n.textContent=q+' كجم';w.className=q?'qty on':'qty';drawOrder()}
+function upd(d){var q=Math.max(0,(cart[i]||0)+d);if(q){cart[i]=q;if(!plates[i])plates[i]=1}else{delete cart[i];delete plates[i]}n.textContent=q+' كجم';w.className=q?'qty on':'qty';drawOrder()}
 var p=btn('qb','+',function(){upd(0.5)});p.setAttribute('aria-label','زيادة الكمية');
 var m=btn('qb','−',function(){upd(-0.5)});m.setAttribute('aria-label','تقليل الكمية');
 w.append(p,n,m);return w}
@@ -219,7 +219,7 @@ if(form.name)L.push('الاسم: '+form.name);
 if(form.addr)L.push('العنوان: '+form.addr);if(form.zone)L.push('منطقة التوصيل: '+form.zone);
 if(form.pay)L.push('طريقة الدفع: '+form.pay);
 var t=0;
-Object.keys(cart).forEach(function(k){var it=state.items[k],q=cart[k];if(!it||it.available===false)return;t+=it.p*q;L.push('- '+it.n+' × '+q+' كجم = '+(it.p*q)+' ج.م')});
+Object.keys(cart).forEach(function(k){var it=state.items[k],q=cart[k];if(!it||it.available===false)return;t+=it.p*q;L.push('- '+it.n+' × '+q+' كجم — '+(plates[k]||1)+' طبق = '+(it.p*q)+' ج.م')});
 if(deliveryFee())L.push('التوصيل: '+deliveryFee()+' ج.م');
 L.push('الإجمالي التقريبي: '+(t+deliveryFee())+' ج.م');
 return 'https://wa.me/201036009433?text='+encodeURIComponent(L.join('\n'))}
@@ -230,7 +230,7 @@ var ks=Object.keys(cart).filter(function(k){var it=state.items[Number(k)];return
 if(!ks.length){cart={};o.appendChild(el('p','hint','اختار صنفاً متاحاً والكمية المطلوبة ثم ابعت طلبك على واتساب'));return}
 var b=el('div','box');b.appendChild(el('h2',null,'طلبك'));
 var t=0;
-ks.forEach(function(k){var it=state.items[k];if(!it||it.available===false)return;var q=cart[k];t+=it.p*q;var l=el('div','ln');l.appendChild(el('span',null,it.n+' × '+q+' كجم'));l.appendChild(el('span',null,(it.p*q)+' ج.م'));b.appendChild(l)});
+ks.forEach(function(k){var it=state.items[k];if(!it||it.available===false)return;var q=cart[k];t+=it.p*q;var l=el('div','ln');l.appendChild(el('span',null,it.n+' × '+q+' كجم'));l.appendChild(el('span',null,(it.p*q)+' ج.م'));b.appendChild(l);var pw=el('div','ln');pw.style.alignItems='center';var pl=el('label',null,'عدد الأطباق');var ps=el('input');ps.type='number';ps.min='1';ps.max='50';ps.step='1';ps.inputMode='numeric';ps.value=plates[k]||1;ps.style.cssText='width:90px;margin:0;padding:7px';ps.onchange=function(){var v=Math.floor(Number(ps.value)||1);v=Math.max(1,Math.min(50,v));plates[k]=v;ps.value=v};pw.appendChild(pl);pw.appendChild(ps);b.appendChild(pw)});
 var fl=el('div','ln');fl.appendChild(el('span',null,'🛵 التوصيل'));fl.appendChild(el('span',null,deliveryFee()+' ج.م'));b.appendChild(fl);
 var tt=el('div','tot');tt.appendChild(el('span',null,'الإجمالي التقريبي'));tt.appendChild(el('span',null,(t+deliveryFee())+' ج.م'));b.appendChild(tt);
 var nt=el('p','hint','السعر النهائي حسب الوزن الفعلي وقد يزيد أو ينقص قليلاً');nt.style.marginTop='6px';b.appendChild(nt);
