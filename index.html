@@ -90,10 +90,10 @@ li{flex-wrap:wrap}
 .addr{text-align:center;color:var(--mute);font-size:15px;padding:10px 16px}
 footer{background:linear-gradient(90deg,#7a0b10,var(--red),#7a0b10);text-align:center;padding:16px;font-weight:800;margin-top:12px}
 
-.rating-section{max-width:720px;margin:18px auto;padding:16px;background:var(--panel);border:1px solid var(--line);border-radius:16px}
+.rating-section{max-width:720px;margin:14px auto;padding:12px 16px;background:var(--panel);border:1px solid var(--line);border-radius:16px}
 .rating-section h2{margin:0 0 6px;color:var(--gold);font-size:21px}
-.rating-summary{text-align:center;padding:10px 0}
-.rating-average{font-size:38px;font-weight:900;color:var(--gold);direction:ltr}
+.rating-summary{text-align:center;padding:4px 0 8px}
+.rating-average{font-size:42px;font-weight:900;color:var(--gold);direction:ltr;line-height:1.2}
 .rating-stars{color:var(--gold);font-size:25px;letter-spacing:3px;direction:ltr}
 .rating-meta{color:var(--mute);font-size:14px}
 .rating-pick{display:flex;justify-content:center;gap:8px;margin:12px 0}
@@ -102,9 +102,7 @@ footer{background:linear-gradient(90deg,#7a0b10,var(--red),#7a0b10);text-align:c
 .rating-submit{width:100%;border:0;border-radius:10px;background:var(--red);color:#fff;padding:12px;font:inherit;font-weight:800;cursor:pointer}
 .rating-submit:disabled{opacity:.55;cursor:wait}
 .rating-status{text-align:center;color:var(--mute);font-size:14px;min-height:24px;margin:8px 0 0}
-.rating-list{display:grid;gap:8px;margin-top:12px}
-.rating-entry{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 12px;background:#150605;border:1px solid var(--line);border-radius:10px}
-.rating-entry small{color:var(--mute)}
+
 </style>
 <style>artifact-sync,artifact-local{display:contents}</style><style>artifact-sync,artifact-local{display:contents}</style><style>artifact-sync,artifact-local{display:contents}</style><style>artifact-sync,artifact-local{display:contents}</style><style>artifact-sync,artifact-local{display:contents}</style><style>artifact-sync,artifact-local{display:contents}</style><style>artifact-sync,artifact-local{display:contents}</style><style>artifact-sync,artifact-local{display:contents}</style><style>artifact-sync,artifact-local{display:contents}</style><style>artifact-sync,artifact-local{display:contents}</style><style>artifact-sync,artifact-local{display:contents}</style></head>
 <body>
@@ -139,7 +137,7 @@ footer{background:linear-gradient(90deg,#7a0b10,var(--red),#7a0b10);text-align:c
 </div>
 <button type="button" class="rating-submit" id="submitRating" disabled>إرسال التقييم</button>
 <p class="rating-status" id="ratingStatus" aria-live="polite"></p>
-<div class="rating-meta" style="margin-top:12px">آخر تقييمات العملاء</div><div class="rating-list" id="ratingList"><div class="rating-meta">جاري تحميل التقييمات...</div></div>
+
 </section>
 
 <footer>الجودة تبدأ من المصدر</footer>
@@ -429,12 +427,12 @@ refresh:function(){render()}
 <script>
 (function(){
 "use strict";
-var selected=0,picker=document.getElementById("ratingPicker"),submit=document.getElementById("submitRating"),status=document.getElementById("ratingStatus"),list=document.getElementById("ratingList"),avg=document.getElementById("ratingAverage"),avgStars=document.getElementById("ratingAverageStars"),count=document.getElementById("ratingCount");
+var selected=0,picker=document.getElementById("ratingPicker"),submit=document.getElementById("submitRating"),status=document.getElementById("ratingStatus"),avg=document.getElementById("ratingAverage"),avgStars=document.getElementById("ratingAverageStars"),count=document.getElementById("ratingCount");
 function say(m){status.textContent=m}
 function stars(n){return "★".repeat(n)+"☆".repeat(5-n)}
 function choose(n){selected=n;Array.prototype.forEach.call(picker.querySelectorAll("button"),function(b){var active=Number(b.dataset.stars)<=n;b.classList.toggle("selected",active);b.setAttribute("aria-pressed",String(Number(b.dataset.stars)===n))});submit.disabled=!selected}
 picker.addEventListener("click",function(e){var b=e.target.closest("button[data-stars]");if(b)choose(Number(b.dataset.stars))});
-function render(snapshot){var docs=snapshot.docs||[],total=0;docs.forEach(function(d){var n=Number(d.data().stars)||0;if(n>=1&&n<=5)total+=n});var a=docs.length?total/docs.length:0;avg.textContent=docs.length?a.toFixed(1)+" / 5":"—";avgStars.textContent=docs.length?stars(Math.round(a)):"☆☆☆☆☆";count.textContent="بناءً على "+docs.length+" تقييم من العملاء";list.innerHTML="";if(!docs.length){var empty=document.createElement("div");empty.className="rating-meta";empty.textContent="لسه مفيش تقييمات. كن أول من يقيّم المنيو!";list.appendChild(empty);return}docs.slice(0,30).forEach(function(d){var n=Number(d.data().stars)||0,row=document.createElement("div"),s=document.createElement("span"),label=document.createElement("small");row.className="rating-entry";s.className="rating-stars";s.style.fontSize="20px";s.textContent=stars(n);label.textContent=n+" من 5";row.append(s,label);list.appendChild(row)})}
+function render(snapshot){var docs=snapshot.docs||[],total=0;docs.forEach(function(d){var n=Number(d.data().stars)||0;if(n>=1&&n<=5)total+=n});var a=docs.length?total/docs.length:0;avg.textContent=docs.length?a.toFixed(1)+" / 5":"—";avgStars.textContent=docs.length?stars(Math.round(a)):"☆☆☆☆☆";count.textContent=docs.length?"عدد التقييمات: "+docs.length+" من العملاء":"لسه مفيش تقييمات. كن أول من يقيّم المنيو!"}
 if(!window.firebase||!firebase.firestore){say("خدمة التقييم غير متاحة حالياً. حدّث الصفحة وحاول مرة أخرى.");return}
 var db;try{db=firebase.firestore()}catch(e){say("تعذر الاتصال بخدمة التقييم.");return}
 function loadRatings(){db.collection("ratings").orderBy("createdAt","desc").limit(30).get().then(render).catch(function(error){console.warn("Ratings query failed",error);say("تعذر تحميل التقييمات حالياً. حاول تحديث الصفحة.")})}
