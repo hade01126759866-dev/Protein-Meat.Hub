@@ -23,7 +23,7 @@ self.addEventListener('fetch',event=>{
       const update=fetch(request).then(response=>{
         if(response.ok)cache.put(ROOT,response.clone());
         return response;
-      });
+      }).catch(()=>cached||Response.error());
       return cached||update;
     }).catch(()=>cache.match(ROOT))));
   }
