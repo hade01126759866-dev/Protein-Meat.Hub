@@ -1,4 +1,4 @@
-const CACHE='pmh-shell-v4';
+const CACHE='pmh-shell-v5';
 const ROOT=new URL('./',self.registration.scope).href;
 self.addEventListener('install',event=>{
   self.skipWaiting();
@@ -12,16 +12,19 @@ self.addEventListener('fetch',event=>{
   if(request.method!=='GET')return;
   const url=new URL(request.url);
   if(url.origin!==self.location.origin)return;
-  // Never cache or replace the admin route with the customer menu.
+  // Admin must always use the network and must never be served from the customer cache.
   if(request.mode==='navigate'&&url.pathname.endsWith('/admin.html')){
     event.respondWith(fetch(request));
     return;
   }
-  // Keep an offline fallback only for the customer home page.
+  // Customer menu: show the cached shell immediately, then refresh it for the next visit.
   if(request.mode==='navigate'&&(url.href===ROOT||url.pathname.endsWith('/index.html'))){
-    event.respondWith(fetch(request).then(response=>{
-      if(response.ok){const copy=response.clone();caches.open(CACHE).then(cache=>cache.put(ROOT,copy));}
-      return response;
-    }).catch(()=>caches.match(ROOT)));
+    event.respondWith(caches.open(CACHE).then(cache=>cache.match(ROOT).then(cached=>{
+      const update=fetch(request).then(response=>{
+        if(response.ok)cache.put(ROOT,response.clone());
+        return response;
+      });
+      return cached||update;
+    }).catch(()=>cache.match(ROOT))));
   }
 });
