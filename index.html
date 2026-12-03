@@ -145,6 +145,7 @@ footer{background:linear-gradient(90deg,#7a0b10,var(--red),#7a0b10);text-align:c
 <script>
 (function(){
 var saved=document.getElementById('data').textContent;
+try{var cachedMenu=localStorage.getItem('pmh_menu_cache_v1');if(cachedMenu){var cachedParsed=JSON.parse(cachedMenu);if(cachedParsed&&Array.isArray(cachedParsed.items))saved=cachedMenu;}}catch(cacheReadError){console.warn('Local menu cache unavailable',cacheReadError)}
 function norm(s){s.pay=s.pay||{insta:'',wallet:''};s.pay.owner=String(s.pay.owner||'محمد ا ا ا ا');if(s.fee==null)s.fee=0;s.deliveryZones=Array.isArray(s.deliveryZones)?s.deliveryZones:[];s.brandName=String(s.brandName||"PROTEIN MEAT HUB");s.brandLogo=String(s.brandLogo||"");(s.items||[]).forEach(function(it){if(it.c==='o'||it.c==='20'||['ممبار','كوارع','طحال','فشة','كرشة بيضاء','لحمة رأس','مخ','لسان','عكاوي','لية'].indexOf(it.n)>=0)it.c='s'});return s}
 var state=norm(JSON.parse(saved));
 var ul=document.getElementById('list'),admin=document.getElementById('admin');
@@ -328,7 +329,7 @@ b.appendChild(btn('btn cpy','عرض ونسخ نص الفاتورة',function(){t
 o.appendChild(b);rc()}
 function appUrl(u){return u.replace('https://wa.me/','whatsapp://send?phone=').replace('?text=','&text=')}
 function thumb(it,s){
-if(!editing){if(it.i){var im=el('img','th');im.src=it.i;im.alt=it.n;return im}return el('span','ic',s[1])}
+if(!editing){if(it.i){var im=el('img','th');im.loading='lazy';im.decoding='async';im.fetchPriority='low';im.src=it.i;im.alt=it.n;return im}return el('span','ic',s[1])}
 var b=el('button','thb');b.type='button';b.setAttribute('aria-label','تغيير الصورة');
 if(it.i){var im2=el('img');im2.src=it.i;b.appendChild(im2)}else b.textContent='📷';
 var f=document.createElement('input');f.type='file';f.accept='image/*';f.style.display='none';
@@ -391,7 +392,7 @@ if(h.indexOf('https://wa.me/')===0||h.indexOf('https://chat.whatsapp.com/')===0)
 render();
 window.PMH={
 getState:function(){return JSON.parse(JSON.stringify(state))},
-setState:function(next){state=norm(next||{});Object.keys(cart).forEach(function(k){var it=state.items[Number(k)];if(!it||it.available===false||!(Number(cart[k])>0))delete cart[k]});render()},
+setState:function(next){state=norm(next||{});try{localStorage.setItem('pmh_menu_cache_v1',JSON.stringify(state))}catch(cacheWriteError){console.warn('Local menu cache could not be saved',cacheWriteError)}Object.keys(cart).forEach(function(k){var it=state.items[Number(k)];if(!it||it.available===false||!(Number(cart[k])>0))delete cart[k]});render()},
 refresh:function(){render()}
 };
 })();
@@ -415,11 +416,11 @@ refresh:function(){render()}
   };
   try{
     if(!firebase.apps.length)firebase.initializeApp(config);
-    var appCheckReady=false;
-    try{firebase.appCheck().activate(new firebase.appCheck.ReCaptchaEnterpriseProvider("6LcT2z0uAAAAAGc4nJsfINJxwOAXPFwsTlwQEcGC"),true);appCheckReady=true;}catch(appCheckError){console.warn("App Check initialization failed; using the built-in menu without a Firebase read.",appCheckError)}
-    if(appCheckReady)firebase.firestore().collection("site").doc("menu").get().then(function(doc){
+    try{firebase.appCheck().activate(new firebase.appCheck.ReCaptchaEnterpriseProvider("6LcT2z0uAAAAAGc4nJsfINJxwOAXPFwsTlwQEcGC"),true);}catch(appCheckError){console.warn("App Check initialization failed; trying the public menu read.",appCheckError)}
+    // Render cached/local prices immediately; refresh them from Firestore in the background.
+    firebase.firestore().collection("site").doc("menu").get().then(function(doc){
       if(doc.exists&&window.PMH&&doc.data().items)window.PMH.setState(doc.data());
-    }).catch(function(err){console.warn("Firebase menu read failed; using built-in menu.",err)});
+    }).catch(function(err){console.warn("Firebase menu refresh failed; keeping the last saved menu.",err)});
   }catch(err){console.warn("Firebase initialization failed; using built-in menu.",err)}
 })();
 </script>
