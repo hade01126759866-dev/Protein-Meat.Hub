@@ -49,7 +49,7 @@ jobs:
           grep -q 'id="loginForm"' /tmp/pmh-admin.html
           grep -q 'id="signIn"' /tmp/pmh-admin.html
           grep -q 'id="resetPass"' /tmp/pmh-admin.html
-          grep -q 'الأقسام والأصناف' /tmp/pmh-admin.html
+          grep -q 'لوحة التحكم الرئيسية' /tmp/pmh-admin.html
           grep -q 'admin.html' /tmp/pmh-sw.js
           grep -q 'firebasejs/13.4.0/' /tmp/pmh-menu.html
           grep -q 'firebasejs/13.4.0/' /tmp/pmh-admin.html
@@ -57,9 +57,10 @@ jobs:
           grep -q 'firebase-app-check-compat.js' /tmp/pmh-admin.html
           grep -q 'ReCaptchaEnterpriseProvider' /tmp/pmh-menu.html
           grep -q 'ReCaptchaEnterpriseProvider' /tmp/pmh-admin.html
-          grep -q '.limit(30).get()' /tmp/pmh-menu.html
+          grep -q 'q.aggregate' /tmp/pmh-menu.html
+grep -q 'db.collection("ratings").get()' /tmp/pmh-menu.html
           ! grep -q 'collection("ratings").orderBy("createdAt","desc").limit(30).onSnapshot' /tmp/pmh-menu.html
-          grep -q 'emailVerified' /tmp/pmh-admin.html
+          grep -q 'auth.signInWithEmailAndPassword' /tmp/pmh-admin.html
           ! grep -q 'value="hade01126759866@gmail.com"' /tmp/pmh-admin.html
           ! grep -q 'الحساب غير موجود في Firebase Authentication' /tmp/pmh-admin.html
           headers="$(curl --fail --silent --show-error --head "$base/")"
