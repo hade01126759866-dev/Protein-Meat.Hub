@@ -9,7 +9,9 @@ service cloud.firestore {
     }
     match /ratings/{ratingId} {
       allow read: if true;
-      allow create: if request.resource.data.keys().hasOnly(['stars', 'createdAt'])
+      allow create: if request.auth != null
+        && request.auth.uid == ratingId
+        && request.resource.data.keys().hasOnly(['stars', 'createdAt'])
         && request.resource.data.keys().hasAll(['stars', 'createdAt'])
         && request.resource.data.stars is int
         && request.resource.data.stars >= 1
