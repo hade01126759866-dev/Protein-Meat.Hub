@@ -58,7 +58,7 @@ jobs:
           grep -q 'ReCaptchaEnterpriseProvider' /tmp/pmh-menu.html
           grep -q 'ReCaptchaEnterpriseProvider' /tmp/pmh-admin.html
           grep -q 'q.aggregate' /tmp/pmh-menu.html
-grep -q 'db.collection("ratings").get()' /tmp/pmh-menu.html
+          grep -q 'db.collection("ratings").get()' /tmp/pmh-menu.html
           ! grep -q 'collection("ratings").orderBy("createdAt","desc").limit(30).onSnapshot' /tmp/pmh-menu.html
           grep -q 'auth.signInWithEmailAndPassword' /tmp/pmh-admin.html
           ! grep -q 'value="hade01126759866@gmail.com"' /tmp/pmh-admin.html
