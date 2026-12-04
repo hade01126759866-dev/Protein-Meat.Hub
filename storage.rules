@@ -7,7 +7,7 @@ service firebase.storage {
         && request.auth.token.email == 'hade01126759866@gmail.com'
         && request.auth.token.email_verified == true
         && request.resource.size < 5 * 1024 * 1024
-        && request.resource.contentType.matches('image/.*');
+        && request.resource.contentType in ['image/jpeg', 'image/png', 'image/webp', 'image/avif'];
     }
   }
 }
