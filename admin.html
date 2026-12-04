@@ -13,7 +13,7 @@
 <form id="loginForm" novalidate>
 <input id="email" type="email" autocomplete="username" placeholder="البريد الإلكتروني" required>
 <input id="password" type="password" autocomplete="current-password" placeholder="كلمة مرور Firebase" required>
-<div class="row"><button id="signIn" type="button" class="ok">دخول</button><button id="resetPass" type="button">إرسال رابط استعادة كلمة المرور</button></div>
+<div class="row"><button id="signIn" type="submit" class="ok">دخول</button><button id="resetPass" type="button">إرسال رابط استعادة كلمة المرور</button></div>
 </form>
 <p id="loginStatus" class="status"></p>
 </section>
@@ -46,8 +46,6 @@
 (function(){
 "use strict";
 var loginForm=document.getElementById("loginForm");
-var signInButton=document.getElementById("signIn");
-if(signInButton){signInButton.addEventListener("click",function(){var email=document.getElementById("email").value.trim(),password=document.getElementById("password").value;if(!email||!password){document.getElementById("loginStatus").textContent="اكتب البريد الإلكتروني وكلمة المرور أولاً.";return;}if(typeof loginForm.requestSubmit==="function"){loginForm.requestSubmit();}else{var ev=document.createEvent("Event");ev.initEvent("submit",true,true);loginForm.dispatchEvent(ev);}});}
 
 window.addEventListener("error",function(ev){var el=document.getElementById("loginStatus");if(el)el.textContent="تعذر تشغيل لوحة الإدارة: "+(ev.message||"خطأ JavaScript")+" — حدّث الصفحة وحاول مرة أخرى."});
 function bootError(msg){var b=document.getElementById("resetPass");loginForm.addEventListener("submit",function(ev){ev.preventDefault();document.getElementById("loginStatus").textContent=msg});if(b)b.onclick=function(){document.getElementById("loginStatus").textContent=msg};document.getElementById("loginStatus").textContent=msg}
