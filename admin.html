@@ -104,19 +104,26 @@ var prepared=normalize(JSON.parse(JSON.stringify(source)));
 var tasks=[],uploadFailures=[];
 function moveImage(value,path,setter){
 if(typeof value!=="string"||value.indexOf("data:image/")!==0)return Promise.resolve(value);
-// الصورة تظل محفوظة داخل بيانات المنيو إذا تعذر Storage؛ وبذلك لا تتعطل الأسعار.
 return storage.ref().child(path).putString(value,"data_url",{contentType:"image/jpeg"})
 .then(function(snapshot){return snapshot.ref.getDownloadURL()})
 .then(function(url){setter(url);return url})
-.catch(function(error){uploadFailures.push({path:path,code:error&&error.code||"storage/unknown"});console.warn("Image upload failed; keeping compressed image in Firestore for this save.",error);return value});
+.catch(function(error){uploadFailures.push({path:path,code:error&&error.code||"storage/unknown"});console.warn("Image upload failed; keeping compressed image in Firestore.",error);return value});
 }
 if(prepared.brandLogo)tasks.push(moveImage(prepared.brandLogo,"products/store-logo-"+Date.now()+".jpg",function(url){prepared.brandLogo=url}));
 prepared.items.forEach(function(item,index){if(item.i&&String(item.i).indexOf("data:image/")===0)tasks.push(moveImage(item.i,"products/item-"+index+"-"+Date.now()+".jpg",function(url){item.i=url}))});
-return Promise.all(tasks).then(function(){
 var bytes=new Blob([JSON.stringify(prepared)]).size;
-if(bytes>850*1024)throw Error("حجم بيانات المنيو والصور أكبر من الحد الآمن لـ Firestore. قلّل عدد الصور أو حجمها ثم أعد الحفظ.");
-return db.collection("site").doc("menu").set(Object.assign({},prepared,{updatedAt:firebase.firestore.FieldValue.serverTimestamp()}));
-}).then(function(){state=prepared;return {data:prepared,uploadFailures:uploadFailures}});
+if(bytes>850*1024)return Promise.reject(Error("حجم بيانات المنيو والصور أكبر من الحد الآمن لـ Firestore. قلّل عدد الصور أو حجمها ثم أعد الحفظ."));
+// احفظ الأسعار والبيانات أولاً؛ لا تنتظر Storage حتى لا يعلق زر الحفظ بسبب رفع الصور.
+return db.collection("site").doc("menu").set(Object.assign({},prepared,{updatedAt:firebase.firestore.FieldValue.serverTimestamp()}))
+.then(function(){
+state=prepared;
+Promise.all(tasks).then(function(){
+var finalData=normalize(prepared);
+return db.collection("site").doc("menu").set(Object.assign({},finalData,{updatedAt:firebase.firestore.FieldValue.serverTimestamp()}));
+}).then(function(){state=prepared;console.info("Background image uploads completed")})
+.catch(function(error){console.warn("Background image processing failed; menu prices were already saved.",error)});
+return {data:prepared,uploadFailures:uploadFailures};
+});
 }
 $("save").onclick=function(){
 state.brandName=String($("brandName").value||"PROTEIN MEAT HUB").trim();state.storeAddress=String($("storeAddress").value||"").trim();state.phone=String($("storePhone").value||"").replace(/[^0-9+]/g,"").trim();if(!state.storeAddress||state.phone.replace(/\D/g,"").length<10){say("status","اكتب عنوان المحل ورقم هاتف صحيح قبل الحفظ.");return;}
@@ -125,7 +132,7 @@ state.pay.insta=$("insta").value.trim();state.pay.wallet=$("wallet").value.trim(
 state.fee=Number($("fee").value)||0;
 state.deliveryZones=state.deliveryZones.filter(function(z){return String(z.name||"").trim()}).map(function(z){return {name:String(z.name).trim(),price:Math.max(0,Number(z.price)||0)}});
 state.items=state.items.filter(function(x){return String(x.n||"").trim()});state.items.forEach(function(x){x.n=x.n.trim()});
-$("save").disabled=true;say("status","جاري حفظ الأسعار والبيانات... ورفع الصور في الخلفية.");
+$("save").disabled=true;say("status","جاري حفظ الأسعار والبيانات أولاً... لن ننتظر رفع الصور.");
 db.collection("site").doc("menu").get().then(function(previous){
 if(previous.exists){try{localStorage.setItem("pmh_last_backup",JSON.stringify({savedAt:new Date().toISOString(),data:normalize(previous.data())}))}catch(backupError){console.warn("Local backup could not be stored",backupError)}}
 return uploadImagesAndSave(state);
