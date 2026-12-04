@@ -54,8 +54,8 @@ var ADMIN="hade01126759866@gmail.com";
 var cfg={apiKey:"AIzaSyBUv23JSEJkLHlKLm5ErF354k1Q7p_gzz4",authDomain:"protein-meat-hub.firebaseapp.com",projectId:"protein-meat-hub",storageBucket:"protein-meat-hub.firebasestorage.app",messagingSenderId:"369877139192",appId:"1:369877139192:web:cdd85193586fa61184c50d",measurementId:"G-JZV372VV69"};
 try{if(!firebase.apps.length)firebase.initializeApp(cfg)}catch(initError){bootError("تعذر تهيئة Firebase: "+(initError.message||"خطأ إعداد"));return}
 try{firebase.appCheck().activate(new firebase.appCheck.ReCaptchaEnterpriseProvider("6LcT2z0uAAAAAGc4nJsfINJxwOAXPFwsTlwQEcGC"),true)}catch(appCheckError){bootError("تعذر تهيئة حماية App Check. تأكد من الاتصال ثم أعد تحميل الصفحة.");return}
-var auth,db,storage;
-try{auth=firebase.auth();db=firebase.firestore();storage=firebase.storage()}catch(sdkError){bootError("تعذر تشغيل خدمات Firebase: "+(sdkError.message||"خطأ مكتبة"));return}
+var auth,db;
+try{auth=firebase.auth();db=firebase.firestore()}catch(sdkError){bootError("تعذر تشغيل خدمات Firebase: "+(sdkError.message||"خطأ مكتبة"));return}
 var state={items:[],pay:{insta:"",wallet:"",owner:"محمد ا ا ا ا"},fee:0,deliveryZones:[],brandName:"PROTEIN MEAT HUB",brandLogo:"",storeAddress:"شارع السعادة بالقرب من كارفور – زهراء المعادي",phone:"01036009433"};
 var SECTIONS=[["m","اللحوم"],["l","الضاني"],["p","المصنعات"],["s","السقط"]];
 function $(id){return document.getElementById(id)}
@@ -101,29 +101,11 @@ var note=document.createElement("p");note.className="muted";note.textContent="ا
 $("add").onclick=function(){state.items.push({n:"",p:0,c:currentCategory,i:"",available:true});openProduct(state.items.length-1)};
 function uploadImagesAndSave(source){
 var prepared=normalize(JSON.parse(JSON.stringify(source)));
-var tasks=[],uploadFailures=[];
-function moveImage(value,path,setter){
-if(typeof value!=="string"||value.indexOf("data:image/")!==0)return Promise.resolve(value);
-return storage.ref().child(path).putString(value,"data_url",{contentType:"image/jpeg"})
-.then(function(snapshot){return snapshot.ref.getDownloadURL()})
-.then(function(url){setter(url);return url})
-.catch(function(error){uploadFailures.push({path:path,code:error&&error.code||"storage/unknown"});console.warn("Image upload failed; keeping compressed image in Firestore.",error);return value});
-}
-if(prepared.brandLogo)tasks.push(moveImage(prepared.brandLogo,"products/store-logo-"+Date.now()+".jpg",function(url){prepared.brandLogo=url}));
-prepared.items.forEach(function(item,index){if(item.i&&String(item.i).indexOf("data:image/")===0)tasks.push(moveImage(item.i,"products/item-"+index+"-"+Date.now()+".jpg",function(url){item.i=url}))});
 var bytes=new Blob([JSON.stringify(prepared)]).size;
-if(bytes>850*1024)return Promise.reject(Error("حجم بيانات المنيو والصور أكبر من الحد الآمن لـ Firestore. قلّل عدد الصور أو حجمها ثم أعد الحفظ."));
-// احفظ الأسعار والبيانات أولاً؛ لا تنتظر Storage حتى لا يعلق زر الحفظ بسبب رفع الصور.
+if(bytes>850*1024)return Promise.reject(Error("حجم بيانات المنيو والصور أكبر من الحد الآمن لـ Firestore (850 كيلوبايت). قلّل الصور أو حجمها ثم أعد الحفظ."));
+// حفظ مباشر في Firestore: لا يحتاج Firebase Storage أو خطة Blaze.
 return db.collection("site").doc("menu").set(Object.assign({},prepared,{updatedAt:firebase.firestore.FieldValue.serverTimestamp()}))
-.then(function(){
-state=prepared;
-Promise.all(tasks).then(function(){
-var finalData=normalize(prepared);
-return db.collection("site").doc("menu").set(Object.assign({},finalData,{updatedAt:firebase.firestore.FieldValue.serverTimestamp()}));
-}).then(function(){state=prepared;console.info("Background image uploads completed")})
-.catch(function(error){console.warn("Background image processing failed; menu prices were already saved.",error)});
-return {data:prepared,uploadFailures:uploadFailures};
-});
+.then(function(){state=prepared;return {data:prepared,uploadFailures:[]};});
 }
 $("save").onclick=function(){
 state.brandName=String($("brandName").value||"PROTEIN MEAT HUB").trim();state.storeAddress=String($("storeAddress").value||"").trim();state.phone=String($("storePhone").value||"").replace(/[^0-9+]/g,"").trim();if(!state.storeAddress||state.phone.replace(/\D/g,"").length<10){say("status","اكتب عنوان المحل ورقم هاتف صحيح قبل الحفظ.");return;}
@@ -132,11 +114,11 @@ state.pay.insta=$("insta").value.trim();state.pay.wallet=$("wallet").value.trim(
 state.fee=Number($("fee").value)||0;
 state.deliveryZones=state.deliveryZones.filter(function(z){return String(z.name||"").trim()}).map(function(z){return {name:String(z.name).trim(),price:Math.max(0,Number(z.price)||0)}});
 state.items=state.items.filter(function(x){return String(x.n||"").trim()});state.items.forEach(function(x){x.n=x.n.trim()});
-$("save").disabled=true;say("status","جاري حفظ الأسعار والبيانات أولاً... لن ننتظر رفع الصور.");
+$("save").disabled=true;say("status","جاري حفظ الأسعار والصور المضغوطة...");
 db.collection("site").doc("menu").get().then(function(previous){
 if(previous.exists){try{localStorage.setItem("pmh_last_backup",JSON.stringify({savedAt:new Date().toISOString(),data:normalize(previous.data())}))}catch(backupError){console.warn("Local backup could not be stored",backupError)}}
 return uploadImagesAndSave(state);
-}).then(function(result){say("status",result.uploadFailures.length?"تم حفظ الأسعار والبيانات بنجاح ✓ بعض الصور لم تُرفع إلى Storage، لكنها محفوظة داخل بيانات المنيو مؤقتاً. أصلح Storage لاحقاً.":"تم حفظ المنيو بنجاح ✓ التعديلات ظهرت في المنيو للعملاء.");if(currentView==="productView")renderProduct();else render()})
+}).then(function(result){say("status",result.uploadFailures.length?"تم حفظ البيانات مع وجود صور لم تكتمل.":"تم حفظ المنيو والأسعار والصور بنجاح ✓ التعديلات ظهرت للعملاء.");if(currentView==="productView")renderProduct();else render()})
 .catch(function(e){say("status","لم يكتمل الحفظ أو نقل الصور: "+(e.message||"خطأ غير معروف")+" ["+(e.code||"")+"] — بياناتك الأصلية لم يتم استبدالها. راجع صلاحيات Firebase Storage وتأكيد البريد.")})
 .finally(function(){$("save").disabled=false;render()});
 };
