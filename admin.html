@@ -161,7 +161,7 @@ else{saveLock(email,old);say("loginStatus","كلمة المرور أو البر�
 }).finally(function(){if(!readLock(email)||!readLock(email).until||readLock(email).until<=Date.now())btn.disabled=false})
 });
 
-$("resetPass").onclick=function(){var e=$("email").value.trim();if(!e){say("loginStatus","اكتب البريد الإلكتروني أولاً");return}auth.sendPasswordResetEmail(e).then(function(){say("loginStatus","تم إرسال رابط استعادة كلمة المرور إلى البريد إن كان الحساب مسجلاً. تغيير كلمة المرور لا يلغي قفل المحاولات الحالي على هذا الجهاز.")}).catch(function(x){say("loginStatus","لو البريد مسجل، هيوصلك رابط استعادة كلمة المرور. راجع البريد الوارد والرسائل غير المرغوب فيها.")})};
+$("resetPass").onclick=function(){var e=$("email").value.trim();if(!e){say("loginStatus","اكتب البريد الإلكتروني أولاً");return}clearLock(e);if(lockTimer){clearInterval(lockTimer);lockTimer=null}$("signIn").disabled=false;auth.sendPasswordResetEmail(e).then(function(){say("loginStatus","تم إرسال رابط الاستعادة إذا كان الحساب مسجلاً، وتم فك الحظر المحلي على هذا الجهاز. راجع البريد الوارد والرسائل غير المرغوب فيها.")}).catch(function(x){say("loginStatus","تم فك الحظر المحلي على هذا الجهاز. تعذر تأكيد إرسال الرابط؛ راجع البريد أو حاول لاحقاً.")})};
 $("signOut").onclick=function(){auth.signOut().then(function(){$("panel").classList.add("hidden");$("login").classList.remove("hidden");$("password").value=""})};
 auth.onAuthStateChanged(function(user){if(user&&String(user.email).toLowerCase()===ADMIN&&user.emailVerified){$("login").classList.add("hidden");$("panel").classList.remove("hidden");showView("homeView");load()}else if(user){if(String(user.email).toLowerCase()===ADMIN&&!user.emailVerified){say("loginStatus","يجب تأكيد البريد الإلكتروني قبل فتح لوحة الإدارة.")}auth.signOut()}});
 })();
