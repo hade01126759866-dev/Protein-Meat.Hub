@@ -10,6 +10,7 @@ service cloud.firestore {
     match /ratings/{ratingId} {
       allow read: if true;
       allow create: if request.auth != null
+        && request.auth.token.firebase.sign_in_provider == "anonymous"
         && request.auth.uid == ratingId
         && request.resource.data.keys().hasOnly(['stars', 'createdAt'])
         && request.resource.data.keys().hasAll(['stars', 'createdAt'])
