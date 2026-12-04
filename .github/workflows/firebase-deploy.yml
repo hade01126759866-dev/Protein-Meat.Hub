@@ -30,7 +30,17 @@ jobs:
         run: npm install -g firebase-tools
       - name: Deploy Hosting and Firestore rules
         if: env.FIREBASE_SERVICE_ACCOUNT != ''
-        run: firebase deploy --only hosting,firestore:rules,storage --project protein-meat-hub --non-interactive
+        run: firebase deploy --only hosting,firestore:rules --project protein-meat-hub --non-interactive
+      - name: Deploy Storage rules when Firebase Storage is initialized
+        if: env.FIREBASE_SERVICE_ACCOUNT != ''
+        shell: bash
+        run: |
+          set -euo pipefail
+          if firebase deploy --only storage --project protein-meat-hub --non-interactive; then
+            echo "Firebase Storage rules deployed."
+          else
+            echo "::warning::Firebase Storage is not initialized or Storage rules could not be deployed. Hosting and Firestore deployment remain successful; image uploads are not confirmed."
+          fi
       - name: Verify live menu and admin pages
         if: env.FIREBASE_SERVICE_ACCOUNT != ''
         shell: bash
