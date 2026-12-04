@@ -5,7 +5,7 @@
 <meta name="theme-color" content="#1a0806"><title>إدارة Protein Meat Hub</title>
 <style>
 :root{font-family:Tahoma,Arial,sans-serif;color:#fbeee6;background:#1a0806}*{box-sizing:border-box}body{margin:0;padding:14px}.wrap{max-width:900px;margin:auto}.card{background:#2a0f0b;border:1px solid #5a241b;border-radius:14px;padding:16px;margin:12px 0}h1,h2,h3{color:#f6b93b}h1{font-size:22px}input,select,button{font:inherit}input,select{width:100%;padding:11px;border-radius:8px;border:1px solid #5a241b;background:#150605;color:#fbeee6;margin:6px 0}button{border:0;border-radius:9px;padding:11px 15px;color:white;background:#555;margin:4px;cursor:pointer}.ok{background:#1f8f4e}.red{background:#9e1b32}.muted{color:#d9a99a;font-size:13px}.hidden{display:none!important}.product{border-top:1px solid #5a241b;padding:12px 0}.grid{display:grid;grid-template-columns:minmax(0,1fr) 110px 135px 150px;gap:8px}.photo{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.preview{width:72px;height:72px;object-fit:cover;border-radius:9px;background:#150605}.status{white-space:pre-wrap;color:#ffd27d;min-height:24px;overflow-wrap:anywhere}.row{display:flex;gap:8px;flex-wrap:wrap}.row>*{flex:1}.section{color:#ff9b48;margin:0 0 12px}.category-card{margin:16px 0;border-color:#75402a}.category-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;border-bottom:1px solid #5a241b;padding-bottom:10px;margin-bottom:10px}.category-head h2{margin:0}.category-items:empty:after{content:"لا توجد أصناف في هذا القسم حتى الآن";display:block;color:#d9a99a;font-size:13px;padding:10px 0}.category-add{background:#1f8f4e}.identity-card{border-color:#a66b27}.identity-card h2{margin-top:0}@media(max-width:600px){.grid{grid-template-columns:1fr}.row>*{min-width:100%}body{padding:9px}.category-head{align-items:stretch}.category-head button{width:100%;margin:0}}
-</style></head>
+.topbar,.view-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.topbar{border-bottom:1px solid #8b5425;padding:8px 2px 14px}.topbar h1{margin:0}.welcome{text-align:center;border-color:#b77a2c}.tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.tile{min-height:132px;background:linear-gradient(145deg,#9d1018,#350607);border:1px solid #d49a39;border-radius:16px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;box-shadow:0 5px 16px #0008}.tile span{font-size:30px}.tile strong{font-size:17px;color:#fff}.tile small{font-size:12px;color:#f2c98b}.tile.secondary{background:linear-gradient(145deg,#292929,#090909);border-color:#b77a2c}.view-head{margin:14px 0}.view-head h2{margin:0}.back{background:#8d1119;border:1px solid #d49a39}.product-link{width:100%;display:flex;justify-content:space-between;align-items:center;text-align:right;background:#160807;border:1px solid #70402a;margin:8px 0;padding:16px}.product-link strong{font-size:16px}.product-link span{color:#f6b93b}.editor-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.editor-grid label{display:block}.savebar{margin-top:14px}.savebar button{width:100%;margin:5px 0}.savebar #save{background:#16883d}.empty-note{color:#d9a99a;padding:12px}.editor-photo{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.editor-photo .preview{width:110px;height:110px}@media(max-width:600px){.tiles{grid-template-columns:1fr 1fr}.tile{min-height:118px;padding:10px 5px}.tile strong{font-size:14px}.editor-grid{grid-template-columns:1fr}.topbar{align-items:flex-start}}</style></head>
 <body><main class="wrap">
 <section id="login" class="card" style="max-width:440px;margin:10vh auto">
 <h1>دخول إدارة Protein Meat Hub</h1>
@@ -18,17 +18,23 @@
 <p id="loginStatus" class="status"></p>
 </section>
 <section id="panel" class="hidden">
-<div class="row"><h1>لوحة إدارة المنيو والأسعار</h1><button id="signOut" class="red">تسجيل خروج</button></div>
-<div class="card identity-card"><h2>بيانات المحل والعنوان</h2><label>اسم المحل الذي يظهر للعملاء<input id="brandName" placeholder="اسم المحل"></label><div class="photo"><img id="brandPreview" class="preview" alt="الشعار"><input id="brandFile" type="file" accept="image/*"><button id="clearBrand" type="button" class="red">حذف الشعار</button></div><p class="muted">اختر صورة الشعار من الموبايل. يتم تصغيرها قبل الحفظ.</p></div><div class="card"><h2>الأقسام والأصناف</h2><p class="muted">يمكنك اختيار صورة من الموبايل لكل صنف أو وضع رابط صورة مباشر.</p><div id="items"></div><button id="add" class="ok">＋ إضافة صنف</button></div>
-<div class="card"><h2>مناطق التوصيل وأسعارها</h2><p class="muted">اكتب اسم كل منطقة وسعر التوصيل بالجنيه، والعميل يختار منطقته عند الطلب.</p><div id="zones"></div><button id="addZone" class="ok" type="button">＋ إضافة منطقة</button></div>
-<div class="card"><h2>بيانات الدفع والتوصيل</h2>
-<label>اسم صاحب المحفظة وإنستا باي<input id="payOwner" placeholder="اسم صاحب الحساب"></label>
-<label>إنستا باي<input id="insta" placeholder="رقم الهاتف أو عنوان الدفع"></label>
-<label>فودافون كاش<input id="wallet" placeholder="رقم فودافون كاش"></label>
-<label>رسوم التوصيل بالجنيه<input id="fee" type="number" min="0" step="1"></label>
-</div>
-<div class="card"><h2>النسخ الاحتياطي واستعادة البيانات</h2><p class="muted">نزّل نسخة من بيانات المنيو والأسعار والصور واحتفظ بها على جهازك. ويمكنك استعادتها عند الحاجة.</p><div class="row"><button id="backupDownload" type="button" class="ok">تنزيل نسخة احتياطية الآن</button><button id="backupRestore" type="button">استعادة نسخة من ملف</button><input id="backupFile" type="file" accept="application/json,.json" class="hidden"></div><p id="backupStatus" class="status"></p></div>
-<div class="card"><button id="save" class="ok">حفظ التعديلات للعملاء</button><button id="reload">إعادة تحميل آخر بيانات محفوظة</button><p id="status" class="status"></p></div>
+<header class="topbar"><div><h1>Protein Meat Hub</h1><p class="muted">لوحة التحكم الرئيسية</p></div><button id="signOut" class="red">تسجيل خروج</button></header>
+<section id="homeView" class="view">
+<div class="welcome card"><h2>مرحباً بك في لوحة الإدارة</h2><p class="muted">اختار الجزء اللي عايز تعدّله. كل جزء هيفتح في صفحة مستقلة.</p></div>
+<div class="tiles">
+<button type="button" class="tile" data-open-category="m"><span>🥩</span><strong>قسم اللحوم</strong><small>إدارة الأصناف والأسعار</small></button><button type="button" class="tile" data-open-category="l"><span>🍖</span><strong>قسم الضاني</strong><small>إدارة الأصناف والأسعار</small></button><button type="button" class="tile" data-open-category="p"><span>🌭</span><strong>قسم المصنعات</strong><small>إدارة الأصناف والأسعار</small></button><button type="button" class="tile" data-open-category="s"><span>🥩</span><strong>قسم السقط</strong><small>إدارة الأصناف والأسعار</small></button>
+<button type="button" class="tile secondary" data-open="storeView"><span>🏪</span><strong>بيانات المحل والعنوان</strong><small>اسم المحل والشعار وبيانات التواصل</small></button>
+<button type="button" class="tile secondary" data-open="zonesView"><span>📍</span><strong>مناطق التوصيل</strong><small>إضافة المناطق وتعديل أسعار التوصيل</small></button>
+<button type="button" class="tile secondary" data-open="settingsView"><span>⚙️</span><strong>الإعدادات العامة</strong><small>الدفع ورسوم التوصيل</small></button>
+<button type="button" class="tile secondary" data-open="backupView"><span>🗄️</span><strong>النسخ الاحتياطي</strong><small>تنزيل نسخة أو استعادتها</small></button>
+</div></section>
+<section id="categoryView" class="view hidden"><div class="view-head"><button type="button" class="back" data-back="homeView">← الرئيسية</button><h2 id="categoryTitle">القسم</h2></div><div class="card"><p class="muted">اضغط على الصنف المطلوب لفتح صفحة تعديله فقط.</p><div id="items"></div><button id="add" class="ok" type="button">＋ إضافة صنف جديد</button></div></section>
+<section id="productView" class="view hidden"><div class="view-head"><button type="button" class="back" data-back="categoryView">← رجوع للقسم</button><h2>تعديل الصنف</h2></div><div class="card"><div id="productEditor"></div></div></section>
+<section id="storeView" class="view hidden"><div class="view-head"><button type="button" class="back" data-back="homeView">← الرئيسية</button><h2>بيانات المحل والعنوان</h2></div><div class="card identity-card"><label>اسم المحل<input id="brandName" placeholder="اسم المحل"></label><div class="photo"><img id="brandPreview" class="preview" alt="الشعار"><input id="brandFile" type="file" accept="image/*"><button id="clearBrand" type="button" class="red">حذف الشعار</button></div><p class="muted">العنوان الحالي: شارع السعادة بالقرب من كارفور زهراء المعادي</p><p class="muted">الهاتف والواتساب: 01036009433</p><p class="muted">تعديل العنوان أو رقم الهاتف في واجهة العملاء يحتاج ربطهما بحقول معتمدة في صفحة المنيو، لذلك لم أضف حقولاً شكلية لا تحفظ.</p></div></section>
+<section id="zonesView" class="view hidden"><div class="view-head"><button type="button" class="back" data-back="homeView">← الرئيسية</button><h2>مناطق التوصيل</h2></div><div class="card"><p class="muted">أضف اسم المنطقة وسعر التوصيل بالجنيه. المناطق المحفوظة تظهر للعميل عند الطلب.</p><div id="zones"></div><button id="addZone" class="ok" type="button">＋ إضافة منطقة</button></div></section>
+<section id="settingsView" class="view hidden"><div class="view-head"><button type="button" class="back" data-back="homeView">← الرئيسية</button><h2>الإعدادات العامة</h2></div><div class="card"><label>اسم صاحب المحفظة وإنستا باي<input id="payOwner" placeholder="اسم صاحب الحساب"></label><label>إنستا باي<input id="insta" placeholder="رقم الهاتف أو عنوان الدفع"></label><label>فودافون كاش<input id="wallet" placeholder="رقم فودافون كاش"></label><label>رسوم التوصيل الافتراضية بالجنيه<input id="fee" type="number" min="0" step="1"></label></div></section>
+<section id="backupView" class="view hidden"><div class="view-head"><button type="button" class="back" data-back="homeView">← الرئيسية</button><h2>النسخ الاحتياطي</h2></div><div class="card"><p class="muted">نزّل نسخة من بيانات المنيو والأسعار والصور واحتفظ بها على جهازك. ويمكنك استعادتها عند الحاجة.</p><div class="row"><button id="backupDownload" type="button" class="ok">تنزيل نسخة احتياطية الآن</button><button id="backupRestore" type="button">استعادة نسخة من ملف</button><input id="backupFile" type="file" accept="application/json,.json" class="hidden"></div><p id="backupStatus" class="status"></p></div></section>
+<div class="savebar"><button id="save" class="ok">حفظ التعديلات للعملاء</button><button id="reload" type="button">إعادة تحميل آخر بيانات محفوظة</button><p id="status" class="status"></p></div>
 </section>
 </main>
 <script src="https://www.gstatic.com/firebasejs/13.4.0/firebase-app-compat.js"></script>
@@ -60,47 +66,41 @@ function normalize(x){x=x||{};x.items=Array.isArray(x.items)?x.items:[];x.pay=x.
 function esc(s){return String(s==null?"":s)}
 function fromPage(){return fetch("./index.html",{cache:"no-store"}).then(function(r){if(!r.ok)throw Error("تعذر تحميل المنيو الأولي");return r.text()}).then(function(t){var m=t.match(/<script\b[^>]*id=["']data["'][^>]*>([\s\S]*?)<\/script>/i);if(!m)throw Error("لم نعثر على بيانات المنيو");return normalize(JSON.parse(m[1]))})}
 var loadPromise=null;function load(){if(loadPromise)return loadPromise;say("status","جاري تحميل البيانات...");loadPromise=db.collection("site").doc("menu").get().then(function(doc){return doc.exists?normalize(doc.data()):fromPage()}).then(function(data){state=data;fill();render();say("status","تم تحميل بيانات المنيو.")}).catch(function(e){say("status","تعذر تحميل البيانات من Firebase: "+(e.message||"خطأ اتصال")+". لم يتم استبدال البيانات المحفوظة. افحص الاتصال ثم اضغط إعادة تحميل.")}).then(function(result){loadPromise=null;return result},function(err){loadPromise=null;throw err});return loadPromise}
-function fill(){$("payOwner").value=state.pay.owner||"محمد ا ا ا ا";$("insta").value=state.pay.insta||"";$("wallet").value=state.pay.wallet||"";$("fee").value=state.fee||0;$("brandName").value=state.brandName||"PROTEIN MEAT HUB";$("brandPreview").src=state.brandLogo||"";$("brandPreview").style.visibility=state.brandLogo?"visible":"hidden";renderZones()}
-function renderZones(){var root=$("zones");root.innerHTML="";state.deliveryZones.forEach(function(z,i){var row=document.createElement("div");row.className="row";var n=document.createElement("input");n.placeholder="اسم المنطقة";n.value=z.name||"";n.oninput=function(){z.name=n.value};var p=document.createElement("input");p.type="number";p.min="0";p.placeholder="سعر التوصيل";p.value=Number(z.price)||0;p.oninput=function(){z.price=Number(p.value)||0};var d=document.createElement("button");d.type="button";d.className="red";d.textContent="حذف";d.onclick=function(){state.deliveryZones.splice(i,1);renderZones()};row.append(n,p,d);root.appendChild(row)})}
+function fill(){$("payOwner").value=state.pay.owner||"محمد ا ا ا ا";$("insta").value=state.pay.insta||"";$("wallet").value=state.pay.wallet||"";$("fee").value=state.fee||0;$("brandName").value=state.brandName||"PROTEIN MEAT HUB";$("brandPreview").src=state.brandLogo||"";$("brandPreview").style.visibility=state.brandLogo?"visible":"hidden";renderZones();render()}
+function renderZones(){var root=$("zones");root.innerHTML="";state.deliveryZones.forEach(function(z,i){var row=document.createElement("div");row.className="row card";var n=document.createElement("input");n.placeholder="اسم المنطقة";n.value=z.name||"";n.oninput=function(){z.name=n.value};var p=document.createElement("input");p.type="number";p.min="0";p.placeholder="سعر التوصيل";p.value=Number(z.price)||0;p.oninput=function(){z.price=Number(p.value)||0};var d=document.createElement("button");d.type="button";d.className="red";d.textContent="حذف";d.onclick=function(){state.deliveryZones.splice(i,1);renderZones()};row.append(n,p,d);root.appendChild(row)})}
 $("addZone").onclick=function(){state.deliveryZones.push({name:"",price:0});renderZones()};
 function compressImage(file,max,quality){return new Promise(function(resolve,reject){var reader=new FileReader();reader.onerror=function(){reject(Error("تعذر قراءة الملف"))};reader.onload=function(){var image=new Image();image.onerror=function(){reject(Error("ملف الصورة غير صالح"))};image.onload=function(){var scale=Math.min(1,max/Math.max(image.width,image.height));var canvas=document.createElement("canvas");canvas.width=Math.max(1,Math.round(image.width*scale));canvas.height=Math.max(1,Math.round(image.height*scale));canvas.getContext("2d").drawImage(image,0,0,canvas.width,canvas.height);resolve(canvas.toDataURL("image/jpeg",quality))};image.src=reader.result};reader.readAsDataURL(file)})}
 $("brandName").oninput=function(){state.brandName=$("brandName").value};
 $("brandFile").onchange=function(){var f=$("brandFile").files&&$("brandFile").files[0];if(!f)return;compressImage(f,360,0.7).then(function(data){state.brandLogo=data;$("brandPreview").src=data;$("brandPreview").style.visibility="visible";say("status","تم تغيير الشعار. اضغط حفظ التعديلات.")}).catch(function(e){say("status",e.message)})};
 $("clearBrand").onclick=function(){state.brandLogo="";$("brandPreview").removeAttribute("src");$("brandPreview").style.visibility="hidden"};
+var currentView="homeView",currentCategory="m",currentProduct=-1;
+function showView(id){["homeView","categoryView","productView","storeView","zonesView","settingsView","backupView"].forEach(function(v){$(v).classList.toggle("hidden",v!==id)});currentView=id;window.scrollTo(0,0)}
+function openCategory(code){currentCategory=code;var sec=SECTIONS.find(function(s){return s[0]===code})||SECTIONS[0];$("categoryTitle").textContent="قسم "+sec[1];render();showView("categoryView")}
+function openProduct(index){currentProduct=index;renderProduct();showView("productView")}
+document.querySelectorAll("[data-open-category]").forEach(function(b){b.onclick=function(){openCategory(b.getAttribute("data-open-category"))}});
+document.querySelectorAll("[data-open]").forEach(function(b){b.onclick=function(){showView(b.getAttribute("data-open"))}});
+document.querySelectorAll("[data-back]").forEach(function(b){b.onclick=function(){showView(b.getAttribute("data-back"));if(currentView==="categoryView")render()}});
 function render(){
-var root=$("items");root.innerHTML="";
-SECTIONS.forEach(function(sec){
-var card=document.createElement("section");card.className="card category-card";
-var head=document.createElement("div");head.className="category-head";
-var title=document.createElement("h2");title.className="section";title.textContent="قسم "+sec[1];
-var addButton=document.createElement("button");addButton.type="button";addButton.className="category-add";addButton.textContent="＋ إضافة صنف";
-addButton.onclick=function(){state.items.push({n:"",p:0,c:sec[0],i:"",available:true,_editing:true});render()};
-head.append(title,addButton);card.appendChild(head);
-var list=document.createElement("div");list.className="category-items";list.setAttribute("data-category",sec[0]);card.appendChild(list);
-state.items.forEach(function(it,i){if((it.c||"m")!==sec[0])return;
-var details=document.createElement("details");details.className="product";details.open=it._editing===true;
-details.addEventListener("toggle",function(){it._editing=details.open});
-var summary=document.createElement("summary");summary.style.cssText="cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 4px;font-weight:bold;color:#fbeee6;list-style-position:inside";
-var label=document.createElement("span");label.textContent=(it.n||"صنف جديد")+(it.available===false?" — غير متوفر":"");
-var amount=document.createElement("span");amount.style.color="#f6b93b";amount.textContent=(Number(it.p)||0)+" جنيه  ▾";
-summary.append(label,amount);details.appendChild(summary);
-var editor=document.createElement("div");editor.style.cssText="padding:10px 2px 4px";
-var grid=document.createElement("div");grid.className="grid";
-var name=document.createElement("input");name.value=it.n||"";name.placeholder="اسم الصنف";name.setAttribute("aria-label","اسم الصنف");name.oninput=function(){it.n=name.value;label.textContent=(it.n||"صنف جديد")+(it.available===false?" — غير متوفر":"")};
-var price=document.createElement("input");price.type="number";price.min="0";price.step="1";price.value=Number(it.p)||0;price.placeholder="السعر";price.setAttribute("aria-label","السعر بالجنيه");price.oninput=function(){it.p=Number(price.value)||0;amount.textContent=(Number(it.p)||0)+" جنيه  ▾"};
-var cat=document.createElement("select");cat.setAttribute("aria-label","القسم");SECTIONS.forEach(function(s){var op=document.createElement("option");op.value=s[0];op.textContent=s[1];cat.appendChild(op)});cat.value=it.c||"m";cat.onchange=function(){it.c=cat.value;it._editing=true;render()};
-var availability=document.createElement("select");availability.setAttribute("aria-label","حالة الصنف");var yes=document.createElement("option");yes.value="yes";yes.textContent="متوفر";var no=document.createElement("option");no.value="no";no.textContent="غير متوفر";availability.append(yes,no);availability.value=it.available===false?"no":"yes";availability.onchange=function(){it.available=availability.value==="yes";label.textContent=(it.n||"صنف جديد")+(it.available===false?" — غير متوفر":"")};
-grid.append(name,price,cat,availability);editor.appendChild(grid);
-var photo=document.createElement("div");photo.className="photo";var img=document.createElement("img");img.className="preview";img.alt=it.n||"صورة الصنف";if(it.i)img.src=it.i;else img.style.visibility="hidden";
-var file=document.createElement("input");file.type="url";file.placeholder="رابط صورة مباشر (اختياري)";file.value=it.i||"";file.setAttribute("aria-label","رابط صورة الصنف");file.onchange=function(){var url=file.value.trim();if(url&&url.indexOf("https://")!==0&&url.indexOf("http://")!==0){say("status","اكتب رابط صورة يبدأ بـ https://");return}it.i=url;if(url){img.src=url;img.style.visibility="visible"}else{img.removeAttribute("src");img.style.visibility="hidden"}say("status","تم تحديث رابط الصورة. اضغط حفظ التعديلات.")};
-var pick=document.createElement("input");pick.type="file";pick.accept="image/*";pick.setAttribute("aria-label","اختيار صورة من الهاتف");pick.onchange=function(){var f=pick.files&&pick.files[0];if(!f)return;compressImage(f,180,0.68).then(function(data){it.i=data;img.src=data;img.style.visibility="visible";file.value="";say("status","تم اختيار صورة الصنف. اضغط حفظ التعديلات.")}).catch(function(e){say("status","تعذر قراءة الصورة: "+e.message)})};
-var delPhoto=document.createElement("button");delPhoto.type="button";delPhoto.className="red";delPhoto.textContent="حذف الصورة";delPhoto.onclick=function(){it.i="";img.removeAttribute("src");img.style.visibility="hidden";file.value=""};
-var del=document.createElement("button");del.type="button";del.className="red";del.textContent="حذف الصنف";del.onclick=function(){if(confirm("حذف "+(it.n||"هذا الصنف")+"؟")){state.items.splice(i,1);render()}};
-photo.append(img,file,pick,delPhoto,del);editor.appendChild(photo);details.appendChild(editor);list.appendChild(details);
-});
-root.appendChild(card);
-});
+var root=$("items");if(!root)return;root.innerHTML="";
+var list=state.items.map(function(it,i){return {it:it,i:i}}).filter(function(x){return (x.it.c||"m")===currentCategory});
+if(!list.length){var empty=document.createElement("p");empty.className="empty-note";empty.textContent="لا توجد أصناف في هذا القسم حتى الآن. اضغط إضافة صنف جديد.";root.appendChild(empty)}
+list.forEach(function(x){var b=document.createElement("button");b.type="button";b.className="product-link";var n=document.createElement("strong");n.textContent=x.it.n||"صنف بدون اسم";var p=document.createElement("span");p.textContent=(Number(x.it.p)||0)+" جنيه"+(x.it.available===false?" • غير متوفر":"");b.append(n,p);b.onclick=function(){openProduct(x.i)};root.appendChild(b)});
 }
+function renderProduct(){
+var root=$("productEditor");root.innerHTML="";var it=state.items[currentProduct];if(!it){root.textContent="الصنف غير موجود.";return}
+function field(label,control){var l=document.createElement("label");l.textContent=label;l.appendChild(control);root.appendChild(l);return control}
+var name=document.createElement("input");name.value=it.n||"";name.placeholder="اسم الصنف";name.oninput=function(){it.n=name.value};field("اسم الصنف",name);
+var price=document.createElement("input");price.type="number";price.min="0";price.value=Number(it.p)||0;price.oninput=function(){it.p=Number(price.value)||0};field("السعر بالجنيه",price);
+var cat=document.createElement("select");SECTIONS.forEach(function(s){var o=document.createElement("option");o.value=s[0];o.textContent=s[1];cat.appendChild(o)});cat.value=it.c||"m";cat.onchange=function(){it.c=cat.value;currentCategory=cat.value;var s=SECTIONS.find(function(x){return x[0]===currentCategory});$("categoryTitle").textContent="قسم "+s[1]};field("القسم",cat);
+var available=document.createElement("select");[["yes","متوفر"],["no","غير متوفر"]].forEach(function(x){var o=document.createElement("option");o.value=x[0];o.textContent=x[1];available.appendChild(o)});available.value=it.available===false?"no":"yes";available.onchange=function(){it.available=available.value==="yes"};field("حالة الصنف",available);
+var photo=document.createElement("div");photo.className="editor-photo";var img=document.createElement("img");img.className="preview";img.alt="صورة الصنف";if(it.i)img.src=it.i;else img.style.visibility="hidden";photo.appendChild(img);
+var url=document.createElement("input");url.type="url";url.placeholder="رابط صورة مباشر (اختياري)";url.value=it.i||"";url.onchange=function(){var v=url.value.trim();if(v&&!/^https?:\\/\\//i.test(v)){say("status","رابط الصورة لازم يبدأ بـ https://");return}it.i=v;if(v){img.src=v;img.style.visibility="visible"}else{img.removeAttribute("src");img.style.visibility="hidden"}};photo.appendChild(url);
+var pick=document.createElement("input");pick.type="file";pick.accept="image/*";pick.onchange=function(){var file=pick.files&&pick.files[0];if(!file)return;compressImage(file,180,0.68).then(function(data){it.i=data;img.src=data;img.style.visibility="visible";url.value=""}).catch(function(e){say("status",e.message)})};photo.appendChild(pick);root.appendChild(photo);
+var delPhoto=document.createElement("button");delPhoto.type="button";delPhoto.className="red";delPhoto.textContent="حذف الصورة";delPhoto.onclick=function(){it.i="";img.removeAttribute("src");img.style.visibility="hidden";url.value=""};root.appendChild(delPhoto);
+var del=document.createElement("button");del.type="button";del.className="red";del.textContent="حذف الصنف";del.onclick=function(){if(confirm("حذف هذا الصنف؟")){state.items.splice(currentProduct,1);showView("categoryView");render()}};root.appendChild(del);
+var note=document.createElement("p");note.className="muted";note.textContent="اضغط حفظ التعديلات أسفل الصفحة لحفظ التغييرات للعملاء.";root.appendChild(note);
+}
+$("add").onclick=function(){state.items.push({n:"",p:0,c:currentCategory,i:"",available:true});openProduct(state.items.length-1)};
 function uploadImagesAndSave(source){
 var prepared=normalize(JSON.parse(JSON.stringify(source)));
 var tasks=[];
@@ -127,7 +127,7 @@ $("save").disabled=true;say("status","جاري نقل الصور إلى التخ
 db.collection("site").doc("menu").get().then(function(previous){
 if(previous.exists){try{localStorage.setItem("pmh_last_backup",JSON.stringify({savedAt:new Date().toISOString(),data:normalize(previous.data())}))}catch(backupError){console.warn("Local backup could not be stored",backupError)}}
 return uploadImagesAndSave(state);
-}).then(function(){say("status","تم حفظ المنيو ونقل الصور بنجاح ✓ الصور والأسعار أصبحت منفصلة لتحميل أسرع.")})
+}).then(function(){say("status","تم حفظ المنيو بنجاح ✓ التعديلات ظهرت في المنيو للعملاء.");if(currentView==="productView")renderProduct();else render()})
 .catch(function(e){say("status","لم يكتمل الحفظ أو نقل الصور: "+(e.message||"خطأ غير معروف")+" ["+(e.code||"")+"] — بياناتك الأصلية لم يتم استبدالها. راجع صلاحيات Firebase Storage وتأكيد البريد.")})
 .finally(function(){$("save").disabled=false;render()});
 };
@@ -141,6 +141,6 @@ loginForm.addEventListener("submit",function(ev){ev.preventDefault();var email=$
 
 $("resetPass").onclick=function(){var e=$("email").value.trim();if(!e){say("loginStatus","اكتب البريد الإلكتروني أولاً");return}auth.sendPasswordResetEmail(e).then(function(){say("loginStatus","تم إرسال رابط استعادة كلمة المرور إلى البريد إن كان الحساب مسجلاً.")}).catch(function(x){say("loginStatus","لو البريد مسجل، هيوصلك رابط استعادة كلمة المرور. راجع البريد الوارد والرسائل غير المرغوب فيها.")})};
 $("signOut").onclick=function(){auth.signOut().then(function(){$("panel").classList.add("hidden");$("login").classList.remove("hidden");$("password").value=""})};
-auth.onAuthStateChanged(function(user){if(user&&String(user.email).toLowerCase()===ADMIN&&user.emailVerified){$("login").classList.add("hidden");$("panel").classList.remove("hidden");load()}else if(user){auth.signOut()}});
+auth.onAuthStateChanged(function(user){if(user&&String(user.email).toLowerCase()===ADMIN&&user.emailVerified){$("login").classList.add("hidden");$("panel").classList.remove("hidden");showView("homeView");load()}else if(user){auth.signOut()}});
 })();
 </script></body></html>
