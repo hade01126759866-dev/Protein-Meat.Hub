@@ -157,7 +157,7 @@ if(lockTimer)clearInterval(lockTimer);
 function tick(){var left=data.until-Date.now();if(left<=0){clearLock(email);if(lockTimer)clearInterval(lockTimer);lockTimer=null;say("loginStatus","انتهت مدة الحظر. يمكنك المحاولة من جديد.");$("signIn").disabled=false;return}
 say("loginStatus","تم إيقاف تسجيل الدخول بعد 3 محاولات خاطئة.\nالوقت المتبقي: "+remainingText(left));$("signIn").disabled=true}
 tick();lockTimer=setInterval(tick,1000);return true}
-function wrongCredential(code){return ["auth/invalid-email","auth/user-not-found","auth/wrong-password","auth/invalid-credential","auth/invalid-login-credentials"].indexOf(code)>=0}
+function wrongCredential(code){return ["auth/user-not-found","auth/wrong-password","auth/invalid-credential","auth/invalid-login-credentials"].indexOf(code)>=0}
 loginForm.addEventListener("submit",function(ev){
 ev.preventDefault();
 var email=$("email").value.trim(),password=$("password").value;
