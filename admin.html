@@ -146,9 +146,39 @@ function downloadBackup(data){var payload=JSON.stringify(data,null,2);var blob=n
 $("backupDownload").onclick=function(){var btn=$("backupDownload");btn.disabled=true;say("backupStatus","جاري تجهيز نسخة من آخر بيانات محفوظة...");db.collection("site").doc("menu").get().then(function(doc){if(!doc.exists)throw Error("لا توجد بيانات محفوظة في Firebase حتى الآن.");var data=normalize(doc.data());downloadBackup(data);say("backupStatus","تم تنزيل النسخة الاحتياطية بنجاح ✓ احتفظ بالملف في مكان آمن.")}).catch(function(e){say("backupStatus","تعذر إنشاء النسخة: "+(e.message||"خطأ اتصال"))}).finally(function(){btn.disabled=false})};
 $("backupRestore").onclick=function(){$("backupFile").click()};
 $("backupFile").onchange=function(){var file=$("backupFile").files&&$("backupFile").files[0];if(!file)return;if(file.size>900*1024){say("backupStatus","حجم ملف النسخة أكبر من الحد الآمن (900 كيلوبايت).");$("backupFile").value="";return}var reader=new FileReader();reader.onerror=function(){say("backupStatus","تعذر قراءة ملف النسخة.")};reader.onload=function(){try{var restored=normalize(JSON.parse(reader.result));if(!Array.isArray(restored.items))throw Error("ملف النسخة غير صالح");if(!confirm("سيتم استبدال بيانات المنيو الحالية بالنسخة المختارة. هل تريد المتابعة؟"))return;var payload=JSON.stringify(restored);if(new Blob([payload]).size>850*1024)throw Error("حجم البيانات أكبر من الحد الآمن لـ Firestore.");say("backupStatus","جاري استعادة النسخة إلى Firebase...");uploadImagesAndSave(restored).then(function(){fill();render();say("backupStatus","تمت استعادة النسخة بنجاح ✓")}).catch(function(e){say("backupStatus","فشلت الاستعادة: "+(e.message||"خطأ اتصال"))})}catch(e){say("backupStatus","ملف النسخة غير صالح: "+e.message)}finally{$("backupFile").value=""}};reader.readAsText(file)};
-loginForm.addEventListener("submit",function(ev){ev.preventDefault();var email=$("email").value.trim(),password=$("password").value;if(!email||!password){say("loginStatus","اكتب البريد الإلكتروني وكلمة المرور أولاً.");return}var btn=$("signIn");btn.disabled=true;say("loginStatus","جاري تسجيل الدخول...");auth.signInWithEmailAndPassword(email,password).then(function(cred){if(!cred.user||String(cred.user.email).toLowerCase()!==ADMIN){return auth.signOut().then(function(){throw Error("هذا الحساب غير مصرح له بالإدارة")})}say("loginStatus","");$("login").classList.add("hidden");$("panel").classList.remove("hidden");return load()}).catch(function(e){var messages={"auth/invalid-email":"صيغة البريد الإلكتروني غير صحيحة.","auth/user-not-found":"البريد الإلكتروني أو كلمة المرور غير صحيحة.","auth/wrong-password":"البريد الإلكتروني أو كلمة المرور غير صحيحة.","auth/invalid-credential":"البريد الإلكتروني أو كلمة المرور غير صحيحة.","auth/too-many-requests":"محاولات كثيرة. انتظر قليلاً ثم حاول مرة أخرى.","auth/network-request-failed":"الاتصال بالإنترنت غير مستقر. تأكد من الإنترنت وحاول مرة أخرى.","auth/operation-not-allowed":"تسجيل الدخول بالبريد وكلمة المرور غير مفعّل في Firebase."};say("loginStatus","تعذر الدخول: "+(messages[e.code]||e.message||"حدث خطأ غير معروف.")+" ["+(e.code||"") +"]")}).finally(function(){btn.disabled=false})});
+var LOCK_KEY="pmh_admin_login_lock_v1",LOCK_LIMIT=3,LOCK_MS=24*60*60*1000,lockTimer=null;
+function lockId(email){return LOCK_KEY+":"+String(email||"").trim().toLowerCase()}
+function readLock(email){try{return JSON.parse(localStorage.getItem(lockId(email))||"null")}catch(e){return null}}
+function saveLock(email,data){try{localStorage.setItem(lockId(email),JSON.stringify(data))}catch(e){}}
+function clearLock(email){try{localStorage.removeItem(lockId(email))}catch(e){}}
+function remainingText(ms){var total=Math.max(0,Math.ceil(ms/1000)),h=Math.floor(total/3600),m=Math.floor((total%3600)/60),s=total%60;return h+" ساعة و "+m+" دقيقة و "+s+" ثانية"}
+function showLock(email){var data=readLock(email);if(!data||!data.until||data.until<=Date.now()){if(data&&data.until)clearLock(email);if(lockTimer){clearInterval(lockTimer);lockTimer=null}return false}
+if(lockTimer)clearInterval(lockTimer);
+function tick(){var left=data.until-Date.now();if(left<=0){clearLock(email);if(lockTimer)clearInterval(lockTimer);lockTimer=null;say("loginStatus","انتهت مدة الحظر. يمكنك المحاولة من جديد.");$("signIn").disabled=false;return}
+say("loginStatus","تم إيقاف تسجيل الدخول بعد 3 محاولات خاطئة.\nالوقت المتبقي: "+remainingText(left));$("signIn").disabled=true}
+tick();lockTimer=setInterval(tick,1000);return true}
+function wrongCredential(code){return ["auth/invalid-email","auth/user-not-found","auth/wrong-password","auth/invalid-credential","auth/invalid-login-credentials"].indexOf(code)>=0}
+loginForm.addEventListener("submit",function(ev){
+ev.preventDefault();
+var email=$("email").value.trim(),password=$("password").value;
+if(!email||!password){say("loginStatus","اكتب البريد الإلكتروني وكلمة المرور أولاً.");return}
+if(showLock(email))return;
+var btn=$("signIn");btn.disabled=true;say("loginStatus","جاري تسجيل الدخول...");
+auth.signInWithEmailAndPassword(email,password).then(function(cred){
+clearLock(email);
+if(!cred.user||String(cred.user.email).toLowerCase()!==ADMIN){return auth.signOut().then(function(){throw Error("هذا الحساب غير مصرح له بالإدارة")})}
+say("loginStatus","");$("login").classList.add("hidden");$("panel").classList.remove("hidden");return load()
+}).catch(function(e){
+var messages={"auth/invalid-email":"صيغة البريد الإلكتروني غير صحيحة.","auth/user-not-found":"البريد الإلكتروني أو كلمة المرور غير صحيحة.","auth/wrong-password":"البريد الإلكتروني أو كلمة المرور غير صحيحة.","auth/invalid-credential":"البريد الإلكتروني أو كلمة المرور غير صحيحة.","auth/invalid-login-credentials":"البريد الإلكتروني أو كلمة المرور غير صحيحة.","auth/too-many-requests":"Firebase أوقف المحاولات مؤقتاً بسبب كثرتها. انتظر ثم حاول مرة أخرى.","auth/network-request-failed":"الاتصال بالإنترنت غير مستقر. تأكد من الإنترنت وحاول مرة أخرى.","auth/operation-not-allowed":"تسجيل الدخول بالبريد وكلمة المرور غير مفعّل في Firebase."};
+if(wrongCredential(e.code)){
+var old=readLock(email)||{attempts:0,until:0};old.attempts=Math.min(LOCK_LIMIT,(Number(old.attempts)||0)+1);
+if(old.attempts>=LOCK_LIMIT){old.until=Date.now()+LOCK_MS;saveLock(email,old);showLock(email)}
+else{saveLock(email,old);say("loginStatus","كلمة المرور أو البريد غير صحيح.\nمتبقي "+(LOCK_LIMIT-old.attempts)+" "+(LOCK_LIMIT-old.attempts===1?"محاولة واحدة":"محاولتان")+" قبل إيقاف الدخول لمدة 24 ساعة.")}
+}else{say("loginStatus","تعذر الدخول: "+(messages[e.code]||e.message||"حدث خطأ غير معروف.")+" ["+(e.code||"")+"]")}
+}).finally(function(){if(!readLock(email)||!readLock(email).until||readLock(email).until<=Date.now())btn.disabled=false})
+});
 
-$("resetPass").onclick=function(){var e=$("email").value.trim();if(!e){say("loginStatus","اكتب البريد الإلكتروني أولاً");return}auth.sendPasswordResetEmail(e).then(function(){say("loginStatus","تم إرسال رابط استعادة كلمة المرور إلى البريد إن كان الحساب مسجلاً.")}).catch(function(x){say("loginStatus","لو البريد مسجل، هيوصلك رابط استعادة كلمة المرور. راجع البريد الوارد والرسائل غير المرغوب فيها.")})};
+$("resetPass").onclick=function(){var e=$("email").value.trim();if(!e){say("loginStatus","اكتب البريد الإلكتروني أولاً");return}auth.sendPasswordResetEmail(e).then(function(){clearLock(e);if(lockTimer){clearInterval(lockTimer);lockTimer=null}$("signIn").disabled=false;say("loginStatus","تم إرسال رابط استعادة كلمة المرور إلى البريد إن كان الحساب مسجلاً. بعد تغيير كلمة المرور يمكنك تسجيل الدخول من جديد.")}).catch(function(x){say("loginStatus","لو البريد مسجل، هيوصلك رابط استعادة كلمة المرور. راجع البريد الوارد والرسائل غير المرغوب فيها.")})};
 $("signOut").onclick=function(){auth.signOut().then(function(){$("panel").classList.add("hidden");$("login").classList.remove("hidden");$("password").value=""})};
 auth.onAuthStateChanged(function(user){if(user&&String(user.email).toLowerCase()===ADMIN){$("login").classList.add("hidden");$("panel").classList.remove("hidden");showView("homeView");load()}else if(user){auth.signOut()}});
 })();
