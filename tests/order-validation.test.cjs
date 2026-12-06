@@ -26,3 +26,11 @@ test('uses the default fee only when no zones are configured', () => {
   assert.equal(order.deliveryFee('',[],18),18);
   assert.equal(order.deliveryFee('',[],0),0);
 });
+
+test('deployment workflow treats Storage rules deployment as required', () => {
+  const fs = require('node:fs');
+  const workflow = fs.readFileSync('.github/workflows/firebase-deploy.yml', 'utf8');
+  assert.match(workflow, /firebase deploy --only storage --project protein-meat-hub --non-interactive/);
+  assert.doesNotMatch(workflow, /::warning::Firebase Storage/);
+  assert.match(workflow, /Missing FIREBASE_SERVICE_ACCOUNT_PROTEIN_MEAT_HUB/);
+});
