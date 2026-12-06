@@ -1,0 +1,28 @@
+'use strict';
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const order = require('../order-validation.js');
+
+test('blocks an empty cart', () => {
+  assert.equal(order.validate({name:'A',addr:'B',zone:'Z'}, [{name:'Z',price:20}], false), 'empty-cart');
+});
+test('requires customer name and address', () => {
+  assert.equal(order.validate({name:' ',addr:'B',zone:'Z'}, [{name:'Z',price:20}], true), 'name');
+  assert.equal(order.validate({name:'A',addr:' ',zone:'Z'}, [{name:'Z',price:20}], true), 'address');
+});
+test('requires a configured delivery zone and rejects stale zone values', () => {
+  const zones = [{name:'المعادي',price:35}];
+  assert.equal(order.validate({name:'A',addr:'B',zone:''}, zones, true), 'zone');
+  assert.equal(order.validate({name:'A',addr:'B',zone:'منطقة قديمة'}, zones, true), 'invalid-zone');
+  assert.equal(order.validate({name:'A',addr:'B',zone:'المعادي'}, zones, true), null);
+});
+test('calculates the selected zone fee and never silently uses zero for missing selection', () => {
+  const zones = [{name:'المعادي',price:35},{name:'زهراء المعادي',price:25}];
+  assert.equal(order.deliveryFee('المعادي',zones,0),35);
+  assert.equal(order.deliveryFee('',zones,0),null);
+  assert.equal(order.deliveryFee('غير موجود',zones,0),null);
+});
+test('uses the default fee only when no zones are configured', () => {
+  assert.equal(order.deliveryFee('',[],18),18);
+  assert.equal(order.deliveryFee('',[],0),0);
+});
