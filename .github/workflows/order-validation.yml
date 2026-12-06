@@ -1,0 +1,23 @@
+name: Validate order and delivery logic
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  order-validation:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Run order validation tests
+        run: node --test tests/order-validation.test.cjs
+      - name: Check production page wiring
+        run: |
+          node -e "const fs=require('fs'); const s=fs.readFileSync('index.html','utf8'); for (const x of ['order-validation.js','orderValidationError()','a.onclick=function(ev)','a2.onclick=function(ev)','orderValidationMessage(error)']) if(!s.includes(x)) throw new Error('Missing order validation integration: '+x);"
