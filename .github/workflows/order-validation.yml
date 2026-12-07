@@ -16,6 +16,22 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 20
+      - name: Validate JavaScript syntax in customer and admin pages
+        run: |
+          node <<'NODE'
+          const fs = require('node:fs');
+          const vm = require('node:vm');
+          for (const file of ['index.html', 'admin.html', 'sw.js']) {
+            const source = fs.readFileSync(file, 'utf8');
+            const scripts = file.endsWith('.html')
+              ? [...source.matchAll(/<script\\b([^>]*)>([\\s\\S]*?)<\\/script>/gi)]
+                  .filter(match => !/\\bid=["']data["']/.test(match[1]))
+                  .map(match => match[2].trim()).filter(Boolean)
+              : [source];
+            for (const script of scripts) new vm.Script(script, { filename: file });
+            console.log(file + ': JavaScript syntax OK');
+          }
+          NODE
       - name: Run order validation tests
         run: node --test tests/order-validation.test.cjs
       - name: Check production page wiring
