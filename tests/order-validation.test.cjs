@@ -34,3 +34,21 @@ test('deployment workflow treats Storage rules deployment as required', () => {
   assert.doesNotMatch(workflow, /::warning::Firebase Storage/);
   assert.match(workflow, /Missing FIREBASE_SERVICE_ACCOUNT_PROTEIN_MEAT_HUB/);
 });
+
+test('admin refuses to save image data when Firebase Storage upload is unavailable', () => {
+  const fs = require('node:fs');
+  const admin = fs.readFileSync('admin.html', 'utf8');
+  assert.match(admin, /if\(!storage\|\|!auth\.currentUser\)return Promise\.reject/);
+  assert.match(admin, /throw storageError/);
+  assert.doesNotMatch(admin, /falling back to compressed Firestore images/);
+  assert.match(admin, /contentType:item\.contentType/);
+});
+
+test('Storage rules restrict writes to verified admin and approved image types', () => {
+  const fs = require('node:fs');
+  const rules = fs.readFileSync('storage.rules', 'utf8');
+  assert.match(rules, /email_verified == true/);
+  assert.match(rules, /request\.resource\.size > 0/);
+  assert.match(rules, /request\.resource\.size < 5 \* 1024 \* 1024/);
+  assert.match(rules, /image\/jpeg.*image\/png.*image\/webp.*image\/avif/);
+});
