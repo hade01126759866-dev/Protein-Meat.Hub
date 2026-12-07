@@ -103,8 +103,10 @@ function uploadImagesAndSave(source){
 var prepared=normalize(JSON.parse(JSON.stringify(source)));
 var pending=[];
 function queueImage(data,path,setValue){
-if(typeof data!=="string"||!/^data:image\/(?:jpeg|png|webp|avif);base64,/i.test(data))return;
-pending.push({data:data,path:path,setValue:setValue});
+if(typeof data!=="string")return;
+var match=data.match(/^data:(image\/(?:jpeg|png|webp|avif));base64,/i);
+if(!match)return;
+pending.push({data:data,path:path,contentType:match[1].toLowerCase(),setValue:setValue});
 }
 prepared.items.forEach(function(item,index){
 queueImage(item.i,"products/"+Date.now()+"-"+index+"-"+Math.random().toString(36).slice(2)+".jpg",function(url){item.i=url});
@@ -117,16 +119,16 @@ return db.collection("site").doc("menu").set(Object.assign({},prepared,{updatedA
 .then(function(){state=prepared;return {data:prepared,uploadFailures:[],storageUsed:storageUsed};});
 }
 if(!pending.length)return saveDocument(null);
-if(!storage||!auth.currentUser)return saveDocument(false);
+if(!storage||!auth.currentUser)return Promise.reject(Error("تخزين الصور غير متاح أو انتهت جلسة الإدارة. سجّل الدخول مجدداً قبل الحفظ."));
 return pending.reduce(function(chain,item){
 return chain.then(function(){
 return storage.ref().child(item.path).putString(item.data,firebase.storage.StringFormat.DATA_URL,{
-contentType:"image/jpeg",cacheControl:"public,max-age=31536000"
+contentType:item.contentType,cacheControl:"public,max-age=31536000"
 }).then(function(snapshot){return snapshot.ref.getDownloadURL()}).then(item.setValue);
 });
 },Promise.resolve()).then(function(){return saveDocument(true)}).catch(function(storageError){
-console.warn("Firebase Storage upload unavailable; falling back to compressed Firestore images.",storageError);
-return saveDocument(false);
+console.error("Firebase Storage upload failed; refusing to save image data in Firestore.",storageError);
+throw storageError;
 });
 }
 $("save").onclick=function(){
