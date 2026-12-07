@@ -24,8 +24,8 @@ jobs:
           for (const file of ['index.html', 'admin.html', 'sw.js']) {
             const source = fs.readFileSync(file, 'utf8');
             const scripts = file.endsWith('.html')
-              ? [...source.matchAll(/<script\\b([^>]*)>([\\s\\S]*?)<\\/script>/gi)]
-                  .filter(match => !/\\bid=["']data["']/.test(match[1]))
+              ? [...source.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)]
+                  .filter(match => !/\bid=["']data["']/.test(match[1]))
                   .map(match => match[2].trim()).filter(Boolean)
               : [source];
             for (const script of scripts) new vm.Script(script, { filename: file });
