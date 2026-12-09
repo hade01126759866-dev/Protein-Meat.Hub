@@ -136,7 +136,7 @@ state.brandName=String($("brandName").value||"PROTEIN MEAT HUB").trim();state.st
 state.pay.owner=$("payOwner").value.trim()||"محمد ا ا ا ا";
 state.pay.insta=$("insta").value.trim();state.pay.wallet=$("wallet").value.trim();
 state.fee=Number($("fee").value)||0;
-state.deliveryZones=state.deliveryZones.filter(function(z){return String(z.name||"").trim()}).map(function(z){return {name:String(z.name).trim(),price:Math.max(0,Number(z.price)||0)}});
+var zoneNames=state.deliveryZones.map(function(z){return String(z.name||"").trim().toLocaleLowerCase()}).filter(Boolean);if(new Set(zoneNames).size!==zoneNames.length){say("status","توجد مناطق توصيل مكررة بنفس الاسم. عدّل الأسماء قبل الحفظ.");return;}state.deliveryZones=state.deliveryZones.filter(function(z){return String(z.name||"").trim()}).map(function(z){return {name:String(z.name).trim(),price:Math.max(0,Number(z.price)||0)}});
 state.items=state.items.filter(function(x){return String(x.n||"").trim()});state.items.forEach(function(x){x.n=x.n.trim()});
 $("save").disabled=true;say("status","جاري حفظ الأسعار والصور المضغوطة...");
 db.collection("site").doc("menu").get().then(function(previous){
