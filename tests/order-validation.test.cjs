@@ -67,7 +67,7 @@ test('Storage rules restrict writes to verified admin and approved image types',
 test('admin validates image MIME type and file size before compression', () => {
   const fs = require('node:fs');
   const admin = fs.readFileSync('admin.html', 'utf8');
-  assert.match(admin, /image\\/\\(\?:jpeg\\|png\\|webp\\|avif\\)/);
+  assert.ok(admin.includes('image\\/(?:jpeg|png|webp|avif)'));
   assert.match(admin, /file\.size>12\*1024\*1024/);
   assert.match(admin, /if\(!context\)/);
 });
