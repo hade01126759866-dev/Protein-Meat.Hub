@@ -181,7 +181,17 @@ card.appendChild(el('small',null,count+' صنف'));
 card.onclick=function(){activeSection=s[0];render();};
 nav.appendChild(card);
 });
+var offerCount=promoActive()?state.items.filter(function(it){return hasPromo(it)&&it.available!==false}).length:0;
+var offerCard=el("button","category-card");offerCard.type="button";offerCard.appendChild(el("span","cat-icon","🔥"));offerCard.appendChild(el("strong",null,"العروض الخاصة"));offerCard.appendChild(el("small",null,offerCount+" عرض متاح"));
+offerCard.onclick=function(){activeSection="offers";render()};nav.insertBefore(offerCard,nav.firstChild);
 ul.appendChild(nav);
+}else if(activeSection==="offers"){
+var backOffers=el("button","back-category","← رجوع إلى الأقسام");backOffers.type="button";backOffers.onclick=function(){activeSection=null;render()};ul.appendChild(backOffers);
+ul.appendChild(el("h2","sec","🔥 العروض الخاصة"));
+ul.appendChild(el("p","ask",promoActive()?"أسعار خاصة لفترة محدودة — من 10 إلى 12 ديسمبر 2026":"لا توجد عروض مفعّلة حالياً."));
+var offerList=el("ul"),offerRows=[];state.items.forEach(function(it,i){if(hasPromo(it)&&it.available!==false)offerRows.push(i)});
+offerRows.forEach(function(i){var it=state.items[i],li=el("li");li.appendChild(thumb(it,["p","🔥",""]));li.appendChild(el("span","nm",it.n||""));var pr=el("span","pr");pr.appendChild(el("del","old-price",String(it.p)+" ج.م"));pr.appendChild(el("strong","sale-price",String(priceFor(it))));pr.appendChild(el("small",null,"ج.م"));li.appendChild(el("span","promo-tag","عرض خاص"));li.appendChild(pr);li.appendChild(stepper(i));offerList.appendChild(li)});
+if(!offerRows.length)offerList.appendChild(el("li","ask","العروض غير متاحة حالياً."));ul.appendChild(offerList);
 }else{
 var selected=SECS.filter(function(s){return s[0]===activeSection})[0]||SECS[0];
 var back=el('button','back-category','← رجوع إلى الأقسام');
