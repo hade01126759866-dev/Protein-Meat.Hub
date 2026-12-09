@@ -63,3 +63,19 @@ test('Storage rules restrict writes to verified admin and approved image types',
   assert.match(rules, /request\.resource\.size < 5 \* 1024 \* 1024/);
   assert.match(rules, /image\/jpeg.*image\/png.*image\/webp.*image\/avif/);
 });
+
+test('admin validates image MIME type and file size before compression', () => {
+  const fs = require('node:fs');
+  const admin = fs.readFileSync('admin.html', 'utf8');
+  assert.match(admin, /image\\/\\(\?:jpeg\\|png\\|webp\\|avif\\)/);
+  assert.match(admin, /file\.size>12\*1024\*1024/);
+  assert.match(admin, /if\(!context\)/);
+});
+test('admin refuses blank or invalid delivery zones, default fees, and product prices', () => {
+  const fs = require('node:fs');
+  const admin = fs.readFileSync('admin.html', 'utf8');
+  assert.match(admin, /zoneNames\.some\(function\(n\)\{return !n\}\)/);
+  assert.match(admin, /!Number\.isFinite\(fee\)\|\|fee<0/);
+  assert.match(admin, /!Number\.isFinite\(defaultFee\)\|\|defaultFee<0/);
+  assert.match(admin, /!Number\.isFinite\(price\)\|\|price<0/);
+});
