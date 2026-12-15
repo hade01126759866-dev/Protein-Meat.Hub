@@ -127,8 +127,13 @@ contentType:item.contentType,cacheControl:"public,max-age=31536000"
 }).then(function(snapshot){return snapshot.ref.getDownloadURL()}).then(item.setValue);
 });
 },Promise.resolve()).then(function(){return saveDocument(true)}).catch(function(storageError){
-console.error("Firebase Storage upload failed; refusing to save image data in Firestore.",storageError);
-throw storageError;
+console.error("Firebase Storage upload failed; trying the Firestore image fallback.",storageError);
+// Restore the compressed data URLs so a failed/partial Storage upload never blocks menu edits.
+pending.forEach(function(item){item.setValue(item.data)});
+return saveDocument(false).catch(function(firestoreError){
+console.error("Firestore image fallback failed.",firestoreError);
+throw Error("فشل رفع الصور إلى Firebase Storage ("+(storageError.code||"storage error")+"). وفشل الحفظ الاحتياطي داخل Firestore: "+(firestoreError.message||"خطأ Firestore")+". لم يتم استبدال البيانات الأصلية.");
+});
 });
 }
 $("save").onclick=function(){
