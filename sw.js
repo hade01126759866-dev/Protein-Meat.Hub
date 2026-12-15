@@ -1,4 +1,4 @@
-const CACHE='pmh-shell-v5';
+const CACHE='pmh-shell-v6';
 const ROOT=new URL('./',self.registration.scope).href;
 self.addEventListener('install',event=>{
   self.skipWaiting();
@@ -17,14 +17,13 @@ self.addEventListener('fetch',event=>{
     event.respondWith(fetch(request));
     return;
   }
-  // Customer menu: show the cached shell immediately, then refresh it for the next visit.
+  // Customer menu: prefer the latest online version, with the cached shell as an offline fallback.
   if(request.mode==='navigate'&&(url.href===ROOT||url.pathname.endsWith('/index.html'))){
-    event.respondWith(caches.open(CACHE).then(cache=>cache.match(ROOT).then(cached=>{
-      const update=fetch(request).then(response=>{
+    event.respondWith(caches.open(CACHE).then(cache=>
+      fetch(new Request(request,{cache:'no-store'})).then(response=>{
         if(response.ok)cache.put(ROOT,response.clone());
         return response;
-      }).catch(()=>cached||Response.error());
-      return cached||update;
-    }).catch(()=>cache.match(ROOT))));
+      }).catch(()=>cache.match(ROOT).then(cached=>cached||Response.error()))
+    ));
   }
 });
