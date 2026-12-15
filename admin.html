@@ -137,19 +137,28 @@ throw Error("فشل رفع الصور إلى Firebase Storage ("+(storageError.c
 });
 }
 $("save").onclick=function(){
+var user=auth.currentUser;
+if(!user||String(user.email||"").toLowerCase()!==ADMIN||!user.emailVerified){
+say("status","لا يمكن الحفظ: سجّل الدخول بحساب الإدارة المؤكد ثم حاول مرة أخرى.");
+return;
+}
 state.brandName=String($("brandName").value||"PROTEIN MEAT HUB").trim();state.storeAddress=String($("storeAddress").value||"").trim();state.phone=String($("storePhone").value||"").replace(/[^0-9+]/g,"").trim();if(!state.storeAddress||state.phone.replace(/\D/g,"").length<10){say("status","اكتب عنوان المحل ورقم هاتف صحيح قبل الحفظ.");return;}
 state.pay.owner=$("payOwner").value.trim()||"محمد ا ا ا ا";
 state.pay.insta=$("insta").value.trim();state.pay.wallet=$("wallet").value.trim();
 state.fee=Number($("fee").value)||0;
 state.deliveryZones=state.deliveryZones.filter(function(z){return String(z.name||"").trim()}).map(function(z){return {name:String(z.name).trim(),price:Math.max(0,Number(z.price)||0)}});
 state.items=state.items.filter(function(x){return String(x.n||"").trim()});state.items.forEach(function(x){x.n=x.n.trim()});
-$("save").disabled=true;say("status","جاري حفظ الأسعار والصور المضغوطة...");
-db.collection("site").doc("menu").get().then(function(previous){
+$("save").disabled=true;say("status","جاري حفظ الأسعار والتعديلات...");
+var backupRead=db.collection("site").doc("menu").get().then(function(previous){
 if(previous.exists){try{localStorage.setItem("pmh_last_backup",JSON.stringify({savedAt:new Date().toISOString(),data:normalize(previous.data())}))}catch(backupError){console.warn("Local backup could not be stored",backupError)}}
-return uploadImagesAndSave(state);
-}).then(function(result){say("status",result.storageUsed===true?"تم حفظ المنيو والأسعار ورفع الصور إلى Firebase Storage بنجاح ✓":result.storageUsed===false?"تم حفظ الأسعار والصور داخل Firestore كحل مؤقت. تعذر رفعها إلى Storage؛ تأكد من تفعيل حاوية Storage وخطة Blaze وصلاحيات الرفع. لم يتم إجراء أي ترقية أو ربط فوترة.":"تم حفظ المنيو والأسعار بنجاح ✓");if(currentView==="productView")renderProduct();else render()})
-.catch(function(e){say("status","لم يكتمل الحفظ أو نقل الصور: "+(e.message||"خطأ غير معروف")+" ["+(e.code||"")+"] — بياناتك الأصلية لم يتم استبدالها. راجع صلاحيات Firebase Storage وتأكيد البريد.")})
-.finally(function(){$("save").disabled=false;render()});
+}).catch(function(backupReadError){console.warn("Pre-save backup read failed; continuing with the requested save.",backupReadError)});
+backupRead.then(function(){return uploadImagesAndSave(state)}).then(function(result){
+say("status",result.storageUsed===true?"تم حفظ التعديلات ورفع الصور إلى Firebase Storage بنجاح ✓":result.storageUsed===false?"تم حفظ التعديلات والصور داخل Firestore كحل مؤقت. تعذر رفع الصور إلى Storage.":"تم حفظ المنيو والأسعار بنجاح ✓");
+if(currentView==="productView")renderProduct();else render();
+}).catch(function(e){
+console.error("Menu save failed.",e);
+say("status","فشل حفظ التعديلات: "+(e.message||"خطأ غير معروف")+" ["+(e.code||"")+"] — لم يتم استبدال البيانات المحفوظة. تأكد من اتصال الإنترنت وتسجيل الدخول بحساب الإدارة المؤكد.");
+}).finally(function(){$("save").disabled=false;render()});
 };
 $("reload").onclick=load;
 function backupName(){return "Protein-Meat-Hub-backup-"+new Date().toISOString().slice(0,10)+".json"}
