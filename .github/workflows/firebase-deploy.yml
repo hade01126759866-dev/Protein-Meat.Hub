@@ -33,9 +33,21 @@ jobs:
       - name: Deploy Hosting and Firestore rules
         if: env.FIREBASE_SERVICE_ACCOUNT != ''
         run: firebase deploy --only hosting,firestore:rules --project protein-meat-hub --non-interactive
-      - name: Deploy Storage rules (required)
+      - name: Deploy Storage rules when the bucket is initialized
         if: env.FIREBASE_SERVICE_ACCOUNT != ''
-        run: firebase deploy --only storage --project protein-meat-hub --non-interactive
+        shell: bash
+        run: |
+          set -euo pipefail
+          if storage_output=$(firebase deploy --only storage --project protein-meat-hub --non-interactive 2>&1); then
+            printf '%s\\n' "$storage_output"
+          else
+            printf '%s\\n' "$storage_output"
+            if printf '%s' "$storage_output" | grep -q "Firebase Storage has not been set up"; then
+              echo "::warning::Firebase Storage bucket is not initialized. Hosting and Firestore were deployed; Storage rules remain pending until the bucket is enabled."
+            else
+              exit 1
+            fi
+          fi
       - name: Verify live menu and admin pages
         if: env.FIREBASE_SERVICE_ACCOUNT != ''
         shell: bash
