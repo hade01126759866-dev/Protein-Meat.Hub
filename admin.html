@@ -147,7 +147,7 @@ $("save").disabled=true;say("status","جاري حفظ الأسعار والصو�
 db.collection("site").doc("menu").get().then(function(previous){
 if(previous.exists){try{localStorage.setItem("pmh_last_backup",JSON.stringify({savedAt:new Date().toISOString(),data:normalize(previous.data())}))}catch(backupError){console.warn("Local backup could not be stored",backupError)}}
 return uploadImagesAndSave(state);
-}).then(function(result){say("status",result.storageUsed===true?"تم حفظ المنيو والأسعار ورفع الصور إلى Firebase Storage بنجاح ✓":result.storageUsed===false?"تم حفظ الأسعار والصور المضغوطة داخل Firestore. رفع Storage غير متاح حالياً؛ راجع خطة Firebase.":"تم حفظ المنيو والأسعار بنجاح ✓");if(currentView==="productView")renderProduct();else render()})
+}).then(function(result){say("status",result.storageUsed===true?"تم حفظ المنيو والأسعار ورفع الصور إلى Firebase Storage بنجاح ✓":result.storageUsed===false?"تم حفظ الأسعار والصور داخل Firestore كحل مؤقت. تعذر رفعها إلى Storage؛ تأكد من تفعيل حاوية Storage وخطة Blaze وصلاحيات الرفع. لم يتم إجراء أي ترقية أو ربط فوترة.":"تم حفظ المنيو والأسعار بنجاح ✓");if(currentView==="productView")renderProduct();else render()})
 .catch(function(e){say("status","لم يكتمل الحفظ أو نقل الصور: "+(e.message||"خطأ غير معروف")+" ["+(e.code||"")+"] — بياناتك الأصلية لم يتم استبدالها. راجع صلاحيات Firebase Storage وتأكيد البريد.")})
 .finally(function(){$("save").disabled=false;render()});
 };
