@@ -27,20 +27,22 @@ test('uses the default fee only when no zones are configured', () => {
   assert.equal(order.deliveryFee('',[],0),0);
 });
 
-test('deployment workflow treats Storage rules deployment as required', () => {
+test('deployment keeps Hosting available when Firebase Storage bucket is not initialized', () => {
   const fs = require('node:fs');
   const workflow = fs.readFileSync('.github/workflows/firebase-deploy.yml', 'utf8');
   assert.match(workflow, /firebase deploy --only storage --project protein-meat-hub --non-interactive/);
-  assert.doesNotMatch(workflow, /::warning::Firebase Storage/);
+  assert.match(workflow, /Firebase Storage has not been set up/);
+  assert.match(workflow, /Storage rules remain pending until the bucket is enabled/);
   assert.match(workflow, /Missing FIREBASE_SERVICE_ACCOUNT_PROTEIN_MEAT_HUB/);
 });
 
-test('admin refuses to save image data when Firebase Storage upload is unavailable', () => {
+test('admin falls back to compressed Firestore images when Firebase Storage upload fails', () => {
   const fs = require('node:fs');
   const admin = fs.readFileSync('admin.html', 'utf8');
   assert.match(admin, /if\(!storage\|\|!auth\.currentUser\)return Promise\.reject/);
-  assert.match(admin, /throw storageError/);
-  assert.doesNotMatch(admin, /falling back to compressed Firestore images/);
+  assert.match(admin, /trying the Firestore image fallback/);
+  assert.match(admin, /pending\.forEach\(function\(item\)\{item\.setValue\(item\.data\)\}\)/);
+  assert.match(admin, /saveDocument\(false\)/);
   assert.match(admin, /contentType:item\.contentType/);
 });
 
