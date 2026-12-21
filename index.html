@@ -182,8 +182,8 @@ card.onclick=function(){activeSection=s[0];render();};
 nav.appendChild(card);
 });
 var offerCount=promoActive()?state.items.filter(function(it){return hasPromo(it)&&it.available!==false}).length:0;
-var offerCard=el("button","category-card");offerCard.type="button";offerCard.appendChild(el("span","cat-icon","🔥"));offerCard.appendChild(el("strong",null,"العروض الخاصة"));offerCard.appendChild(el("small",null,offerCount+" عرض متاح"));
-offerCard.onclick=function(){activeSection="offers";render()};nav.insertBefore(offerCard,nav.firstChild);
+if(offerCount>0){var offerCard=el("button","category-card");offerCard.type="button";offerCard.appendChild(el("span","cat-icon","🔥"));offerCard.appendChild(el("strong",null,"العروض الخاصة"));offerCard.appendChild(el("small",null,offerCount+" عرض متاح"));
+offerCard.onclick=function(){activeSection="offers";render()};nav.insertBefore(offerCard,nav.firstChild);}
 ul.appendChild(nav);
 }else if(activeSection==="offers"){
 var backOffers=el("button","back-category","← رجوع إلى الأقسام");backOffers.type="button";backOffers.onclick=function(){activeSection=null;render()};ul.appendChild(backOffers);
