@@ -178,7 +178,7 @@ var IMG={insta:'data:image/webp;base64,UklGRjgGAABXRUJQVlA4ICwGAADQHgCdASpgAGAAP
 var logoEl=document.querySelector('.logo'),logo0=logoEl.getAttribute('src'),brandEl=document.querySelector('.brand');
 function applyBrand(){if(state.brandLogo){var safeLogo=safeImageSource(state.brandLogo);logoEl.src=safeLogo||logo0}else if(logo0)logoEl.src=logo0;var small=brandEl.querySelector("small");brandEl.textContent=state.brandName||"PROTEIN MEAT HUB";if(small){small.textContent="PREMIUM CUTS";brandEl.appendChild(small)}document.title=(state.brandName||"PROTEIN MEAT HUB")+" – قائمة الأسعار";var phone=String(state.phone||"01036009433").replace(/[^0-9]/g,"");var wa=phone.indexOf("0")===0?"20"+phone.slice(1):phone;var call=document.querySelector(".contact .call");var whatsapp=document.querySelector(".contact .wa");var address=document.querySelector(".addr");if(call){call.href="tel:"+phone;if(call.lastChild&&call.lastChild.nodeType===3)call.lastChild.nodeValue="اتصل الآن "+phone}if(whatsapp)whatsapp.href="https://wa.me/"+wa;if(address)address.textContent=state.storeAddress||"شارع السعادة بالقرب من كارفور – زهراء المعادي"}
 var DEFAULT_SECS=[['m','🥩','اللحوم'],['l','🐑','الضاني'],['p','🍖','المصنعات'],['ch','🐔','الفراخ'],['s','⭐','السقط']];
-var SECS=(Array.isArray(state.categories)&&state.categories.length?state.categories.map(function(s){return [String(s.id),String(s.icon||'📁'),String(s.name||'قسم')]}):DEFAULT_SECS);
+var SECS=(Array.isArray(state.categories)&&state.categories.length?state.categories.map(function(s){return [String(s.id),String(s.icon||'📁'),String(s.name||'قسم'),s.visible!==false]}):DEFAULT_SECS.map(function(s){return [s[0],s[1],s[2],true]}));
 if(!SECS.some(function(s){return s[0]==='offers'}))SECS.push(['offers','🔥','العروض']);
 function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
 function safeImageSource(v){v=String(v||'').trim();if(/^https:\/\//i.test(v))return v;if(/^data:image\/(?:jpeg|png|webp|avif);base64,/i.test(v))return v;return ''}
@@ -191,7 +191,7 @@ ul.innerHTML='';
 if(activeSection===null){
 var nav=el('div','category-grid');
 SECS.forEach(function(s){
-if(s[0]==="offers")return;
+if(s[0]==="offers"||s[3]===false)return;
 var count=state.items.filter(function(x){return (x.c||'m')===s[0]}).length;
 var card=el('button','category-card');
 card.type='button';
