@@ -72,6 +72,10 @@ li{flex-wrap:wrap}
 .qty.on .qb:first-child{background:#fff;border-color:#fff;color:#17100e}
 .btn.added{background:#fff;color:#17100e;border:1px solid #ddd}
 .remove-item{width:auto;border-radius:8px;padding:0 10px;font-size:13px;color:#fff;background:#9b2929;border-color:#9b2929}
+ .order-item-line{display:flex;align-items:center;gap:10px;justify-content:space-between}
+ .order-item-line .remove-item{flex:0 0 32px;width:32px;height:32px;padding:0;border:0;border-radius:50%;background:#c62828;color:#fff;font-size:24px;line-height:30px;font-weight:800;cursor:pointer;display:flex;align-items:center;justify-content:center}
+ .order-item-name{flex:1;min-width:0}
+ .order-item-price{white-space:nowrap}
 .qn{min-width:56px;text-align:center;font-weight:700;font-size:14px;color:var(--mute)}
 .qty.on .qn{color:var(--ink)}
 .order{max-width:720px;margin:0 auto;padding:4px 16px 12px}
@@ -293,7 +297,7 @@ var ks=Object.keys(cart).filter(function(k){var it=state.items[Number(k)];return
 if(!ks.length){cart={};o.appendChild(el('p','hint','اختار صنفاً متاحاً والكمية المطلوبة ثم ابعت طلبك على واتساب'));return}
 var b=el('div','box');b.appendChild(el('h2',null,'طلبك'));
 var t=0;
-ks.forEach(function(k){var it=state.items[k];if(!it||it.available===false)return;var q=cart[k];t+=itemTotal(it,q);var l=el('div','ln');l.appendChild(el('span',null,isFixed3kg(it)?it.n+' — عرض واحد (3 كيلو)':it.n+' × '+q+' كجم'+(hasPromo(it)?' (عرض خاص)':'')));l.appendChild(el('span',null,itemTotal(it,q)+' ج.م'));var rm=btn('qb remove-item','حذف ✕',function(){delete cart[k];delete plates[k];drawOrder();render()});l.appendChild(rm);b.appendChild(l);if(!isFixed3kg(it)){var pw=el('div','ln');pw.style.alignItems='center';var pl=el('label',null,'عدد الأطباق');var ps=el('input');ps.type='number';ps.min='1';ps.max='50';ps.step='1';ps.inputMode='numeric';ps.value=plates[k]||1;ps.style.cssText='width:90px;margin:0;padding:7px';ps.onchange=function(){var v=Math.floor(Number(ps.value)||1);v=Math.max(1,Math.min(50,v));plates[k]=v;ps.value=v};pw.appendChild(pl);pw.appendChild(ps);b.appendChild(pw)}});
+ks.forEach(function(k){var it=state.items[k];if(!it||it.available===false)return;var q=cart[k];t+=itemTotal(it,q);var l=el('div','ln order-item-line');var rm=btn('remove-item','×',function(){delete cart[k];delete plates[k];drawOrder();render()});rm.setAttribute('aria-label','حذف '+it.n+' من الطلب');rm.title='حذف الصنف من الطلب';l.appendChild(rm);l.appendChild(el('span','order-item-name',isFixed3kg(it)?it.n+' — عرض واحد (3 كيلو)':it.n+' × '+q+' كجم'+(hasPromo(it)?' (عرض خاص)':'')));l.appendChild(el('span','order-item-price',itemTotal(it,q)+' ج.م'));b.appendChild(l);if(!isFixed3kg(it)){var pw=el('div','ln');pw.style.alignItems='center';var pl=el('label',null,'عدد الأطباق');var ps=el('input');ps.type='number';ps.min='1';ps.max='50';ps.step='1';ps.inputMode='numeric';ps.value=plates[k]||1;ps.style.cssText='width:90px;margin:0;padding:7px';ps.onchange=function(){var v=Math.floor(Number(ps.value)||1);v=Math.max(1,Math.min(50,v));plates[k]=v;ps.value=v};pw.appendChild(pl);pw.appendChild(ps);b.appendChild(pw)}});
 var fee=deliveryFee();var fl=el('div','ln');fl.appendChild(el('span',null,'🛵 التوصيل'));fl.appendChild(el('span',null,fee===null?'اختار المنطقة':fee+' ج.م'));b.appendChild(fl);
 var tt=el('div','tot');tt.appendChild(el('span',null,'الإجمالي التقريبي'));tt.appendChild(el('span',null,fee===null?'—':(t+fee)+' ج.م'));b.appendChild(tt);
 var nt=el('p','hint','السعر النهائي حسب الوزن الفعلي وقد يزيد أو ينقص قليلاً');nt.style.marginTop='6px';b.appendChild(nt);
