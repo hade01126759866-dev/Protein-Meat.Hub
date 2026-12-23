@@ -469,11 +469,14 @@ refresh:function(){render()}
     firebase.firestore().collection("site").doc("menu").get().then(function(doc){
       if(doc.exists&&window.PMH&&doc.data().items){
         var remote=doc.data();
-        var defaults={};try{defaults=JSON.parse(document.getElementById("data").textContent)}catch(parseError){}
-        // Normalize legacy Firestore entries: the three processed products belong only in Offers.
-        window.PMH.setState(remote);
+        return firebase.firestore().collection("menuImages").get().then(function(images){
+          var imageMap={};images.forEach(function(imageDoc){var value=imageDoc.data()||{};if(typeof value.imageData==="string")imageMap[imageDoc.id]=value.imageData});
+          remote.items.forEach(function(item){if(item.imageRef&&imageMap[item.imageRef])item.i=imageMap[item.imageRef]});
+          if(remote.brandLogoRef&&imageMap[remote.brandLogoRef])remote.brandLogo=imageMap[remote.brandLogoRef];
+          window.PMH.setState(remote);
+        });
       }
-    }).catch(function(err){console.warn("Firebase menu refresh failed; keeping the last saved menu.",err)});
+    }).catch(function(err){console.warn("Firebase menu or image refresh failed; keeping the last saved menu.",err)});
   }catch(err){console.warn("Firebase initialization failed; using built-in menu.",err)}
 })();
 </script>
