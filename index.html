@@ -71,6 +71,8 @@ li{flex-wrap:wrap}
 .qty .qb:first-child{background:#1f8f4e;border-color:#1f8f4e;color:#fff}
 .qty.on .qb:first-child{background:#fff;border-color:#fff;color:#17100e}
 .btn.added{background:#fff;color:#17100e;border:1px solid #ddd}
+ .btn.offer-add{background:#1f8f4e;color:#fff;border:1px solid #1f8f4e}
+ .btn.offer-add.added{background:#fff;color:#17100e;border:1px solid #ddd}
 .remove-item{width:auto;border-radius:8px;padding:0 10px;font-size:13px;color:#fff;background:#9b2929;border-color:#9b2929}
  .order-item-line{display:flex;align-items:center;gap:10px;justify-content:space-between}
  .order-item-line .remove-item{flex:0 0 32px;width:32px;height:32px;padding:0;border:0;border-radius:50%;background:#c62828;color:#fff;font-size:24px;line-height:30px;font-weight:800;cursor:pointer;display:flex;align-items:center;justify-content:center}
@@ -271,7 +273,7 @@ function orderValidationMessage(code){return window.PMHOrderValidation.message(c
 function isFixed3kg(it){return !!it&&(it.adminId==='pmh-offer-3x1'||((it.c||'')==='offers'&&Number(it.p)===1000&&/عرض\s*3\s*كيلو/.test(String(it.n||''))))}
 function itemTotal(it,q){return isFixed3kg(it)?1000:priceFor(it)*q}
 function stepper(i){
-var fixedItem=state.items[i];if(isFixed3kg(fixedItem)){var add=btn(cart[i]?'btn added':'btn',cart[i]?'تم إضافة العرض ✓':'أضف العرض — 3 كيلو بـ1000 جنيه',function(){if(!cart[i]){cart[i]=3;plates[i]=1;drawOrder();render()} });return add}
+var fixedItem=state.items[i];if(isFixed3kg(fixedItem)){var add=btn(cart[i]?'btn offer-add added':'btn offer-add',cart[i]?'تم إضافة العرض ✓':'أضف العرض — 3 كيلو بـ1000 جنيه',function(){if(!cart[i]){cart[i]=3;plates[i]=1;drawOrder();render()} });return add}
 var w=el('span','qty');
 var n=el('span','qn',(cart[i]||0)+' كجم');
 if(cart[i])w.className='qty on';
