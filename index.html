@@ -158,7 +158,12 @@ footer{background:linear-gradient(90deg,#7a0b10,var(--red),#7a0b10);text-align:c
 (function(){
 var saved=document.getElementById('data').textContent;
 try{var cachedMenu=localStorage.getItem('pmh_menu_cache_v1');if(cachedMenu){var cachedParsed=JSON.parse(cachedMenu);if(cachedParsed&&Array.isArray(cachedParsed.items))saved=cachedMenu;}}catch(cacheReadError){console.warn('Local menu cache unavailable',cacheReadError)}
-function norm(s){s.pay=s.pay||{insta:'',wallet:''};s.pay.owner=String(s.pay.owner||'محمد ا ا ا ا');if(s.fee==null)s.fee=0;s.deliveryZones=Array.isArray(s.deliveryZones)?s.deliveryZones:[];var seenZones=Object.create(null);s.deliveryZones=s.deliveryZones.filter(function(z){var n=String(z&&z.name||'').trim().replace(/\s+/g,' '),p=Math.max(0,Number(z&&z.price)||0),k=n+'|'+p;if(!n||seenZones[k])return false;seenZones[k]=true;return true});s.brandName=String(s.brandName||"PROTEIN MEAT HUB");s.brandLogo=String(s.brandLogo||"");s.storeAddress=String(s.storeAddress||"شارع السعادة بالقرب من كارفور – زهراء المعادي");s.phone=String(s.phone||"01036009433");s.items=Array.isArray(s.items)?s.items:[];s.items.forEach(function(it){if(it.c==='o'||it.c==='20'||['ممبار','ممبار رز','كوارع','طحال','فشة','كرشة بيضاء','لحمة رأس','مخ','لسان','عكاوي','لية'].indexOf(it.n)>=0)it.c='s';if(it.n==='ممبار')it.n='ممبار رز';if(it.n==='كفته رز')it.n='كفتة رز'});[{id:'pmh-offer-burger',name:'برجر',price:350},{id:'pmh-offer-kofta',name:'كفتة',price:350},{id:'pmh-offer-sausage',name:'سجق',price:350}].forEach(function(d){var it=s.items.find(function(x){return x.adminId===d.id});if(!it){it={adminId:d.id};s.items.push(it)}it.n=d.name;it.p=d.price;it.c='p';it.available=true});var fixed=s.items.find(function(it){return it.adminId==='pmh-offer-3x1'||/عرض\\s*3\\s*كيلو/.test(String(it.n||''))});if(fixed){fixed.adminId='pmh-offer-3x1';fixed.n='عرض 3 كيلو (برجر + كفتة + سجق) بـ1000 جنيه';fixed.p=1000;fixed.c='offers';fixed.available=true}else{s.items.unshift({adminId:'pmh-offer-3x1',n:'عرض 3 كيلو (برجر + كفتة + سجق) بـ1000 جنيه',p:1000,c:'offers',available:true})}return s}
+function norm(s){
+s.pay=s.pay||{insta:'',wallet:''};s.pay.owner=String(s.pay.owner||'محمد ا ا ا ا');if(s.fee==null)s.fee=0;s.deliveryZones=Array.isArray(s.deliveryZones)?s.deliveryZones:[];var seenZones=Object.create(null);s.deliveryZones=s.deliveryZones.filter(function(z){var n=String(z&&z.name||'').trim().replace(/\s+/g,' '),p=Math.max(0,Number(z&&z.price)||0),k=n+'|'+p;if(!n||seenZones[k])return false;seenZones[k]=true;return true});s.brandName=String(s.brandName||"PROTEIN MEAT HUB");s.brandLogo=String(s.brandLogo||"");s.storeAddress=String(s.storeAddress||"شارع السعادة بالقرب من كارفور – زهراء المعادي");s.phone=String(s.phone||"01036009433");s.items=Array.isArray(s.items)?s.items:[];s.items.forEach(function(it){if(it.c==='o'||it.c==='20'||['ممبار','ممبار رز','كوارع','طحال','فشة','كرشة بيضاء','لحمة رأس','مخ','لسان','عكاوي','لية'].indexOf(it.n)>=0)it.c='s';if(it.n==='ممبار')it.n='ممبار رز';if(it.n==='كفته رز')it.n='كفتة رز'});
+var processed=['برجر','كفتة','سجق'];
+processed.forEach(function(name){var matches=s.items.filter(function(it){return (it.c==='p'||it.c==='offers')&&String(it.n||'').trim().replace(/^كفته$/,'كفتة')===name});var chosen=matches.find(function(it){return it.c==='offers'})||matches[0];if(chosen){chosen.n=name;chosen.p=350;chosen.c='offers';chosen.available=true;}s.items=s.items.filter(function(it){return matches.indexOf(it)<0||it===chosen});});
+return s
+}
 var state=norm(JSON.parse(saved));
 var PROMO_START="2026-12-10",PROMO_END="2026-12-12";
 var PROMO_PRICES={"سجق":300,"حواوشي":300,"سن كندوز":460,"ممبار رز":200,"كفتة رز":300};
@@ -464,18 +469,7 @@ refresh:function(){render()}
       if(doc.exists&&window.PMH&&doc.data().items){
         var remote=doc.data();
         var defaults={};try{defaults=JSON.parse(document.getElementById("data").textContent)}catch(parseError){}
-        var requiredOfferNames=["بفتيك","عرق روستو","عرق فلتو","انتركوت","ريب آي"];
-        remote.items=Array.isArray(remote.items)?remote.items:[];
-        // Keep processed-product prices and the three individual offers synced even when Firestore has older values.
-        ["برجر","سجق","كفته"].forEach(function(name){var product=remote.items.find(function(it){return it.c==="p"&&String(it.n||"").trim()===name});if(product)product.p=350;});
-        var processedOfferPrices={"برجر":350,"سجق":350,"كفتة":350,"كفته":350};
-        Object.keys(processedOfferPrices).forEach(function(name){var offer=remote.items.find(function(it){return it.c==="offers"&&String(it.n||"").trim()===name});if(offer){offer.p=350;offer.available=true;}});
-        var requiredOffers=(defaults.items||[]).filter(function(it){return it.c==="offers"&&requiredOfferNames.indexOf(it.n)>=0});
-        requiredOffers.forEach(function(offer){
-          var existing=remote.items.find(function(it){return it.c==="offers"&&String(it.n||"").trim()===offer.n});
-          if(existing){existing.p=500;existing.available=true;}
-          else{remote.items.push({n:offer.n,p:500,c:"offers",available:true});}
-        });
+        // Normalize legacy Firestore entries: the three processed products belong only in Offers.
         window.PMH.setState(remote);
       }
     }).catch(function(err){console.warn("Firebase menu refresh failed; keeping the last saved menu.",err)});
