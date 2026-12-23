@@ -167,7 +167,7 @@ if(!SECS.some(function(s){return s[0]==='offers'}))SECS.push(['offers','ðŸ”¥','Ø
 function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
 function safeImageSource(v){v=String(v||'').trim();if(/^https:\/\//i.test(v))return v;if(/^data:image\/(?:jpeg|png|webp|avif);base64,/i.test(v))return v;return ''}
 var activeSection=null;
-function offersAreVisible(){var now=new Date();var start=new Date("2026-12-24T00:00:00+02:00");return now>=start}
+function offersAreVisible(){return true}
 function render(){
 applyBrand();
 var promoBanner=document.getElementById("promoBanner");if(promoBanner)promoBanner.hidden=!promoActive();
