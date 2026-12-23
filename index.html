@@ -175,7 +175,7 @@ ul.innerHTML='';
 if(activeSection===null){
 var nav=el('div','category-grid');
 SECS.forEach(function(s){
-if(s[0]==="offers"&&!offersAreVisible())return;
+if(s[0]==="offers")return;
 var count=state.items.filter(function(x){return (x.c||'m')===s[0]}).length;
 var card=el('button','category-card');
 card.type='button';
