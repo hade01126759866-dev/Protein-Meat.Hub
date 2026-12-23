@@ -448,7 +448,19 @@ refresh:function(){render()}
     try{firebase.appCheck().activate(new firebase.appCheck.ReCaptchaEnterpriseProvider("6LcT2z0uAAAAAGc4nJsfINJxwOAXPFwsTlwQEcGC"),true);}catch(appCheckError){console.warn("App Check initialization failed; trying the public menu read.",appCheckError)}
     // Render cached/local prices immediately; refresh them from Firestore in the background.
     firebase.firestore().collection("site").doc("menu").get().then(function(doc){
-      if(doc.exists&&window.PMH&&doc.data().items)window.PMH.setState(doc.data());
+      if(doc.exists&&window.PMH&&doc.data().items){
+        var remote=doc.data();
+        var defaults={};try{defaults=JSON.parse(document.getElementById("data").textContent)}catch(parseError){}
+        var requiredOfferNames=["بفتيك","عرق روستو","عرق فلتو","انتركوت","ريب آي"];
+        var requiredOffers=(defaults.items||[]).filter(function(it){return it.c==="offers"&&requiredOfferNames.indexOf(it.n)>=0});
+        remote.items=Array.isArray(remote.items)?remote.items:[];
+        requiredOffers.forEach(function(offer){
+          var existing=remote.items.find(function(it){return it.c==="offers"&&String(it.n||"").trim()===offer.n});
+          if(existing){existing.p=500;existing.available=true;}
+          else{remote.items.push({n:offer.n,p:500,c:"offers",available:true});}
+        });
+        window.PMH.setState(remote);
+      }
     }).catch(function(err){console.warn("Firebase menu refresh failed; keeping the last saved menu.",err)});
   }catch(err){console.warn("Firebase initialization failed; using built-in menu.",err)}
 })();
