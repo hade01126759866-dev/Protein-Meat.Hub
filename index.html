@@ -260,7 +260,7 @@ var cart={},plates={},form={name:'',addr:'',pay:'',zone:''};
 function deliveryFee(){return window.PMHOrderValidation.deliveryFee(form.zone,state.deliveryZones,state.fee)}
 function orderValidationError(){return window.PMHOrderValidation.validate(form,state.deliveryZones,Object.keys(cart).some(function(k){var it=state.items[Number(k)];return !!it&&it.available!==false&&Number(cart[k])>0}))}
 function orderValidationMessage(code){return window.PMHOrderValidation.message(code)}
-function isFixed3kg(it){return !!it&&it.adminId==='pmh-offer-3x1'}
+function isFixed3kg(it){return !!it&&(it.adminId==='pmh-offer-3x1'||((it.c||'')==='offers'&&Number(it.p)===1000&&/عرض\s*3\s*كيلو/.test(String(it.n||''))))}
 function itemTotal(it,q){return isFixed3kg(it)?1000:priceFor(it)*q}
 function stepper(i){
 var fixedItem=state.items[i];if(isFixed3kg(fixedItem)){var add=btn('btn',cart[i]?'تم إضافة العرض ✓':'أضف العرض — 3 كيلو بـ1000 جنيه',function(){if(!cart[i]){cart[i]=3;plates[i]=1;drawOrder()} });if(cart[i])add.disabled=true;return add}
