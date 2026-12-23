@@ -210,8 +210,8 @@ var backOffers=el("button","back-category","← رجوع إلى الأقسام")
 ul.appendChild(el("h2","sec","🔥 العروض الخاصة"));
 ul.appendChild(el("p","ask","العروض متاحة الآن — الحق العرض قبل ما يخلص!"));
 var offerList=el("ul"),offerRows=[];state.items.forEach(function(it,i){if((it.c||"m")==="offers"&&it.available!==false)offerRows.push(i)});
-var offerOrder={"pmh-offer-3x1":0,"pmh-offer-burger":1,"pmh-offer-kofta":2,"pmh-offer-sausage":3};
-offerRows.sort(function(a,b){var ia=state.items[a],ib=state.items[b];var pa=Object.prototype.hasOwnProperty.call(offerOrder,ia.adminId)?offerOrder[ia.adminId]:4;var pb=Object.prototype.hasOwnProperty.call(offerOrder,ib.adminId)?offerOrder[ib.adminId]:4;return pa-pb||a-b});
+function offerRank(it){var id=String(it.adminId||"");if(id==="pmh-offer-3x1")return 0;if(id==="pmh-offer-burger")return 1;if(id==="pmh-offer-kofta")return 2;if(id==="pmh-offer-sausage")return 3;var name=String(it.n||"").replace(/\s+/g," ");if(/عرض\s*3\s*كيلو|1000\s*جنيه/.test(name)||Number(it.p)===1000)return 0;if(/^برجر$/.test(name))return 1;if(/^كفت[هة]$/.test(name))return 2;if(/^سجق$/.test(name))return 3;return 4}
+offerRows.sort(function(a,b){return offerRank(state.items[a])-offerRank(state.items[b])||a-b});
 offerRows.forEach(function(i){var it=state.items[i],li=el("li");li.appendChild(thumb(it,["offers","🔥",""]));li.appendChild(el("span","nm",it.n||""));var pr=el("span","pr");pr.textContent=String(priceFor(it));pr.appendChild(el("small",null,"ج.م"));li.appendChild(el("span","promo-tag","عرض خاص"));li.appendChild(pr);li.appendChild(stepper(i));offerList.appendChild(li)});
 if(!offerRows.length)offerList.appendChild(el("li","ask","لا توجد أصناف متاحة في العروض حالياً."));ul.appendChild(offerList);
 }else{
