@@ -36,14 +36,21 @@ test('deployment keeps Hosting available when Firebase Storage bucket is not ini
   assert.match(workflow, /Missing FIREBASE_SERVICE_ACCOUNT_PROTEIN_MEAT_HUB/);
 });
 
-test('admin falls back to compressed Firestore images when Firebase Storage upload fails', () => {
+test('admin stores compressed product images in separate Firestore documents without requiring Storage', () => {
   const fs = require('node:fs');
   const admin = fs.readFileSync('admin.html', 'utf8');
-  assert.match(admin, /if\(!storage\|\|!auth\.currentUser\)return Promise\.reject/);
-  assert.match(admin, /trying the Firestore image fallback/);
-  assert.match(admin, /pending\.forEach\(function\(item\)\{item\.setValue\(item\.data\)\}\)/);
-  assert.match(admin, /saveDocument\(false\)/);
-  assert.match(admin, /contentType:item\.contentType/);
+  const menu = fs.readFileSync('index.html', 'utf8');
+  const rules = fs.readFileSync('firestore.rules', 'utf8');
+  assert.match(admin, /collection\("menuImages"\)/);
+  assert.match(admin, /imageData:data/);
+  assert.match(admin, /imageRef=id/);
+  assert.match(admin, /hydrateMenuImages/);
+  assert.match(admin, /data\.length>900000/);
+  assert.match(menu, /collection\("menuImages"\)/);
+  assert.match(menu, /imageMap\[item\.imageRef\]/);
+  assert.match(rules, /match \/menuImages\/\{imageId\}/);
+  assert.match(rules, /email_verified == true/);
+  assert.match(rules, /imageData\.size\(\) < 900000/);
 });
 
 test('Storage rules restrict writes to verified admin and approved image types', () => {
