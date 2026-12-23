@@ -260,7 +260,10 @@ var cart={},plates={},form={name:'',addr:'',pay:'',zone:''};
 function deliveryFee(){return window.PMHOrderValidation.deliveryFee(form.zone,state.deliveryZones,state.fee)}
 function orderValidationError(){return window.PMHOrderValidation.validate(form,state.deliveryZones,Object.keys(cart).some(function(k){var it=state.items[Number(k)];return !!it&&it.available!==false&&Number(cart[k])>0}))}
 function orderValidationMessage(code){return window.PMHOrderValidation.message(code)}
+function isFixed3kg(it){return !!it&&it.adminId==='pmh-offer-3x1'}
+function itemTotal(it,q){return isFixed3kg(it)?1000:priceFor(it)*q}
 function stepper(i){
+var fixedItem=state.items[i];if(isFixed3kg(fixedItem)){var add=btn('btn',cart[i]?'تم إضافة العرض ✓':'أضف العرض — 3 كيلو بـ1000 جنيه',function(){if(!cart[i]){cart[i]=3;plates[i]=1;drawOrder()} });if(cart[i])add.disabled=true;return add}
 var w=el('span','qty');
 var n=el('span','qn',(cart[i]||0)+' كجم');
 if(cart[i])w.className='qty on';
@@ -275,7 +278,7 @@ if(form.name)L.push('الاسم: '+form.name);
 if(form.addr)L.push('العنوان: '+form.addr);if(form.zone)L.push('منطقة التوصيل: '+form.zone);
 if(form.pay)L.push('طريقة الدفع: '+form.pay);
 var t=0;
-Object.keys(cart).forEach(function(k){var it=state.items[k],q=cart[k];if(!it||it.available===false)return;t+=priceFor(it)*q;L.push('- '+it.n+' × '+q+' كجم — '+(plates[k]||1)+' طبق = '+(priceFor(it)*q)+' ج.م'+(hasPromo(it)?' (بدلاً من '+(it.p*q)+' ج.م)':''))});
+Object.keys(cart).forEach(function(k){var it=state.items[k],q=cart[k];if(!it||it.available===false)return;t+=itemTotal(it,q);L.push(isFixed3kg(it)?'- '+it.n+' — عرض واحد (3 كيلو) = 1000 ج.م':'- '+it.n+' × '+q+' كجم — '+(plates[k]||1)+' طبق = '+itemTotal(it,q)+' ج.م'+(hasPromo(it)?' (بدلاً من '+(it.p*q)+' ج.م)':''))});
 if(deliveryFee())L.push('التوصيل: '+deliveryFee()+' ج.م');
 L.push('الإجمالي التقريبي: '+(t+deliveryFee())+' ج.م');
 var contactPhone=String(state.phone||"01036009433").replace(/[^0-9]/g,"");var contactWa=contactPhone.indexOf("0")===0?"20"+contactPhone.slice(1):contactPhone;return "https://wa.me/"+contactWa+"?text="+encodeURIComponent(L.join("\n"))}
@@ -286,7 +289,7 @@ var ks=Object.keys(cart).filter(function(k){var it=state.items[Number(k)];return
 if(!ks.length){cart={};o.appendChild(el('p','hint','اختار صنفاً متاحاً والكمية المطلوبة ثم ابعت طلبك على واتساب'));return}
 var b=el('div','box');b.appendChild(el('h2',null,'طلبك'));
 var t=0;
-ks.forEach(function(k){var it=state.items[k];if(!it||it.available===false)return;var q=cart[k];t+=priceFor(it)*q;var l=el('div','ln');l.appendChild(el('span',null,it.n+' × '+q+' كجم'+(hasPromo(it)?' (عرض خاص)':'')));l.appendChild(el('span',null,(priceFor(it)*q)+' ج.م'));b.appendChild(l);var pw=el('div','ln');pw.style.alignItems='center';var pl=el('label',null,'عدد الأطباق');var ps=el('input');ps.type='number';ps.min='1';ps.max='50';ps.step='1';ps.inputMode='numeric';ps.value=plates[k]||1;ps.style.cssText='width:90px;margin:0;padding:7px';ps.onchange=function(){var v=Math.floor(Number(ps.value)||1);v=Math.max(1,Math.min(50,v));plates[k]=v;ps.value=v};pw.appendChild(pl);pw.appendChild(ps);b.appendChild(pw)});
+ks.forEach(function(k){var it=state.items[k];if(!it||it.available===false)return;var q=cart[k];t+=itemTotal(it,q);var l=el('div','ln');l.appendChild(el('span',null,isFixed3kg(it)?it.n+' — عرض واحد (3 كيلو)':it.n+' × '+q+' كجم'+(hasPromo(it)?' (عرض خاص)':'')));l.appendChild(el('span',null,itemTotal(it,q)+' ج.م'));b.appendChild(l);if(!isFixed3kg(it)){var pw=el('div','ln');pw.style.alignItems='center';var pl=el('label',null,'عدد الأطباق');var ps=el('input');ps.type='number';ps.min='1';ps.max='50';ps.step='1';ps.inputMode='numeric';ps.value=plates[k]||1;ps.style.cssText='width:90px;margin:0;padding:7px';ps.onchange=function(){var v=Math.floor(Number(ps.value)||1);v=Math.max(1,Math.min(50,v));plates[k]=v;ps.value=v};pw.appendChild(pl);pw.appendChild(ps);b.appendChild(pw)}});
 var fee=deliveryFee();var fl=el('div','ln');fl.appendChild(el('span',null,'🛵 التوصيل'));fl.appendChild(el('span',null,fee===null?'اختار المنطقة':fee+' ج.م'));b.appendChild(fl);
 var tt=el('div','tot');tt.appendChild(el('span',null,'الإجمالي التقريبي'));tt.appendChild(el('span',null,fee===null?'—':(t+fee)+' ج.م'));b.appendChild(tt);
 var nt=el('p','hint','السعر النهائي حسب الوزن الفعلي وقد يزيد أو ينقص قليلاً');nt.style.marginTop='6px';b.appendChild(nt);
