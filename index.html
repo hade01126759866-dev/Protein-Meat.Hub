@@ -465,10 +465,12 @@ refresh:function(){render()}
         var remote=doc.data();
         var defaults={};try{defaults=JSON.parse(document.getElementById("data").textContent)}catch(parseError){}
         var requiredOfferNames=["بفتيك","عرق روستو","عرق فلتو","انتركوت","ريب آي"];
-        // Keep the three processed-product prices in sync with the published menu.
-        ["برجر","سجق","كفته"].forEach(function(name){var product=remote.items.find(function(it){return it.c==="p"&&String(it.n||"").trim()===name});if(product)product.p=350;});
-        var requiredOffers=(defaults.items||[]).filter(function(it){return it.c==="offers"&&requiredOfferNames.indexOf(it.n)>=0});
         remote.items=Array.isArray(remote.items)?remote.items:[];
+        // Keep processed-product prices and the three individual offers synced even when Firestore has older values.
+        ["برجر","سجق","كفته"].forEach(function(name){var product=remote.items.find(function(it){return it.c==="p"&&String(it.n||"").trim()===name});if(product)product.p=350;});
+        var processedOfferPrices={"برجر":350,"سجق":350,"كفتة":350,"كفته":350};
+        Object.keys(processedOfferPrices).forEach(function(name){var offer=remote.items.find(function(it){return it.c==="offers"&&String(it.n||"").trim()===name});if(offer){offer.p=350;offer.available=true;}});
+        var requiredOffers=(defaults.items||[]).filter(function(it){return it.c==="offers"&&requiredOfferNames.indexOf(it.n)>=0});
         requiredOffers.forEach(function(offer){
           var existing=remote.items.find(function(it){return it.c==="offers"&&String(it.n||"").trim()===offer.n});
           if(existing){existing.p=500;existing.available=true;}
